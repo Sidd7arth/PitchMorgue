@@ -1,0 +1,54 @@
+{
+  "sessions": [
+    {
+      "id": "fixtureReading400000000000000000",
+      "startedAt": 1797422400000,
+      "label": "Partner",
+      "furthest": 10,
+      "depth": 100,
+      "reopened": 1,
+      "activeMs": 55000
+    },
+    {
+      "id": "fixtureReading300000000000000000",
+      "startedAt": 1797418800000,
+      "label": "Partner",
+      "furthest": 5,
+      "depth": 52,
+      "reopened": 0,
+      "activeMs": 5000
+    },
+    {
+      "id": "fixtureReading200000000000000000",
+      "startedAt": 1797415200000,
+      "label": "Angel",
+      "furthest": 4,
+      "depth": 42,
+      "reopened": 0,
+      "activeMs": 62000
+    },
+    {
+      "id": "fixtureReading100000000000000000",
+      "startedAt": 1797411600000,
+      "label": "Seed VC",
+      "furthest": 10,
+      "depth": 100,
+      "reopened": 0,
+      "activeMs": 219000
+    }
+  ],
+  "priorities": [
+    {
+      "readingId": "fixtureReading400000000000000000",
+      "reason": "return"
+    },
+    {
+      "readingId": "fixtureReading100000000000000000",
+      "reason": "sustained"
+    },
+    {
+      "readingId": "fixtureReading200000000000000000",
+      "reason": "early_stop"
+    }
+  ]
+}

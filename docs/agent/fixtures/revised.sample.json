@@ -1,0 +1,165 @@
+{
+  "id": "fixtureInsightAngel0000000000000",
+  "readingId": "fixtureReading200000000000000000",
+  "createdAt": 1797415320000,
+  "trace": {
+    "telemetry": {
+      "pages": 10,
+      "times": [
+        4000,
+        6000,
+        7000,
+        45000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "activeMs": 62000,
+      "furthest": 4,
+      "depth": 42,
+      "reopened": 0,
+      "askPage": 10,
+      "reachedAsk": 0,
+      "dropOffPage": 4
+    },
+    "plan": {
+      "pages": [
+        4,
+        3,
+        10
+      ],
+      "hypothesis": "The size of the initial market may be unclear.",
+      "source": "model"
+    },
+    "slides": [
+      {
+        "page": 4,
+        "excerpt": "Market size 12,000 independent grocers Initial focus: regional chains"
+      },
+      {
+        "page": 3,
+        "excerpt": "Demand forecasting for independent grocers"
+      },
+      {
+        "page": 10,
+        "excerpt": "The ask Raising $1.5M to expand pilots"
+      }
+    ],
+    "telemetryOnly": false,
+    "diagnosis": {
+      "intent": "drop_off",
+      "confidence": 0.72,
+      "rationale": "Activity ends at market size after a longer pause than on earlier slides. The distinction between independent stores and regional chains could use clarification. The reason for the pause is unknown.",
+      "evidence": [
+        {
+          "page": 4,
+          "quote": "12,000 independent grocers",
+          "verified": true
+        },
+        {
+          "page": 4,
+          "quote": "Initial focus: regional chains",
+          "verified": true
+        }
+      ],
+      "alternative": "The investor may have paused to check the market estimate or been interrupted."
+    },
+    "proposedAction": {
+      "email": "Hi Mira,\n\nThanks for considering Northstar Pantry. Would a short breakdown of our market sizing and why we’re starting with regional chains be helpful? I’d be happy to walk through the assumptions behind our pilot strategy.\n\nBest,\nAri",
+      "slideFix": {
+        "page": 4,
+        "text": "We’re starting with regional chains. Show how many of the 12,000 independent grocers they represent and cite the market estimate."
+      },
+      "creepy_flag": false
+    },
+    "model": "fixture-model",
+    "provider": "ollama"
+  },
+  "status": "pending",
+  "finalEmail": null,
+  "decidedAt": null,
+  "revision": {
+    "context": "Mira asked for the assumptions behind our market estimate before our next meeting.",
+    "createdAt": 1797415410000,
+    "trace": {
+      "telemetry": {
+        "pages": 10,
+        "times": [
+          4000,
+          6000,
+          7000,
+          45000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "activeMs": 62000,
+        "furthest": 4,
+        "depth": 42,
+        "reopened": 0,
+        "askPage": 10,
+        "reachedAsk": 0,
+        "dropOffPage": 4
+      },
+      "plan": {
+        "pages": [
+          4,
+          3,
+          10
+        ],
+        "hypothesis": "The size of the initial market may be unclear.",
+        "source": "model"
+      },
+      "slides": [
+        {
+          "page": 4,
+          "excerpt": "Market size 12,000 independent grocers Initial focus: regional chains"
+        },
+        {
+          "page": 3,
+          "excerpt": "Demand forecasting for independent grocers"
+        },
+        {
+          "page": 10,
+          "excerpt": "The ask Raising $1.5M to expand pilots"
+        }
+      ],
+      "telemetryOnly": false,
+      "diagnosis": {
+        "intent": "diligence",
+        "confidence": 0.64,
+        "rationale": "The founder reports a prior request for market assumptions. The pause on the market slide is consistent with checking the estimate, but the session alone cannot establish intent.",
+        "evidence": [
+          {
+            "page": 4,
+            "quote": "12,000 independent grocers",
+            "verified": true
+          },
+          {
+            "page": 4,
+            "quote": "Initial focus: regional chains",
+            "verified": true
+          }
+        ],
+        "alternative": "The relationship between independent grocers and regional chains may still be unclear."
+      },
+      "proposedAction": {
+        "email": "Hi Mira,\n\nWould a breakdown of our market estimate and how we chose regional chains for the initial rollout be useful? I can share the assumptions and walk through them with you.\n\nBest,\nAri",
+        "slideFix": {
+          "page": 4,
+          "text": "Show the source and calculation behind the 12,000-grocer estimate. Explain how regional chains fit into that market."
+        },
+        "creepy_flag": false
+      },
+      "model": "fixture-model",
+      "provider": "ollama"
+    }
+  },
+  "selectedVersion": null
+}
