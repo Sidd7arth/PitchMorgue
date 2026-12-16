@@ -1,3 +1,5 @@
+import type { Priority, Recipient, Session } from './agent/contracts.ts';
+
 export interface Deck {
   id: string;
   title: string;
@@ -9,7 +11,7 @@ export interface DeckList {
   decks: (Deck & { opens: number })[];
 }
 
-export interface ShareLink {
+export interface ShareLink extends Recipient {
   token: string;
   label: string;
   createdAt: number;
@@ -52,17 +54,11 @@ export interface SlideReport {
   averageMs: number;
 }
 
-export interface SessionReport {
-  startedAt: number;
-  label: string;
-  furthest: number;
-  depth: number;
-  reopened: 0 | 1;
-  activeMs: number;
-}
+export type SessionReport = Session;
 
 export interface DeckReport {
   summary: ReadingSummary;
   slides: SlideReport[];
   sessions: SessionReport[];
+  priorities: Priority[];
 }

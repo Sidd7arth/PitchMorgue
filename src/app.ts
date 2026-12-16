@@ -9,6 +9,7 @@ import { linksRoute } from './links.ts';
 import { readerRoute } from './reader-access.ts';
 import { readingsRoute } from './telemetry.ts';
 import { reportRoute } from './reports.ts';
+import { agentRoute } from './agent/routes.ts';
 import { openStore } from './store.ts';
 import { empty, HttpError, json, missing } from './http.ts';
 import type { RouteContext } from './http.ts';
@@ -41,6 +42,7 @@ async function route(context: RouteContext) {
   const { req, res, url, path } = context;
   if (path[0] === 'api') {
     context.path = path.slice(1);
+    if (path[1] === 'agent') return agentRoute(context);
     if (path[1] === 'decks') {
       if (path[3] === 'links') return linksRoute(context);
       if (path[3] === 'report') return reportRoute(context);
