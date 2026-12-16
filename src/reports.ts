@@ -2,6 +2,7 @@ import { currentOwner } from './owner.ts';
 import { ownedDeck } from './decks.ts';
 import { json, missing } from './http.ts';
 import { readRow } from './store.ts';
+import { rankPriorities } from './agent/priority.ts';
 import type { DeckReport } from './contracts.ts';
 import type { RouteContext } from './http.ts';
 
@@ -29,8 +30,11 @@ export function reportRoute({ req, res, db, path }: RouteContext) {
     FROM readings r JOIN links l ON l.token = r.token
     WHERE l.deck_id = ? AND r.furthest > 0 GROUP BY r.furthest
   `).all(id).map((row) => readRow(row, { page: 'number', count: 'number' }));
-  const sessions = db.prepare(`
+  const visits = db.prepare(`
     SELECT r.id, r.started_at AS startedAt, l.label, r.furthest, r.depth,
+      l.token, l.revoked_at AS revokedAt,
+      EXISTS (SELECT 1 FROM agent_insights i
+        WHERE i.reading_id = r.id AND i.status <> 'pending') AS decided,
       EXISTS (SELECT 1 FROM readings earlier
         WHERE earlier.token = r.token AND earlier.visitor = r.visitor
           AND (earlier.started_at < r.started_at OR
@@ -38,10 +42,15 @@ export function reportRoute({ req, res, db, path }: RouteContext) {
       COALESCE((SELECT SUM(a.milliseconds) FROM attention a WHERE a.reading_id = r.id), 0) AS activeMs
     FROM readings r JOIN links l ON l.token = r.token
     WHERE l.deck_id = ? ORDER BY r.started_at DESC, r.rowid DESC LIMIT 100
-  `).all(id).map((row) => readRow(row, {
-    id: 'text', startedAt: 'number', label: 'text', furthest: 'number', depth: 'number',
-    reopened: 'flag', activeMs: 'number',
+  `).all(id).map((row) => ({
+    ...readRow(row, { token: 'text', revokedAt: 'nullableNumber', decided: 'flag' }),
+    session: readRow(row, {
+      id: 'text', startedAt: 'number', label: 'text', furthest: 'number', depth: 'number',
+      reopened: 'flag', activeMs: 'number',
+    }),
   }));
+  const sessions = visits.map((visit) => visit.session);
+  const priorities = rankPriorities(visits, deck.pages);
 
   const averageTimes = new Map(attention.map((row) => [row.page, row.averageMs]));
   const exits = new Map(dropOffs.map((row) => [row.page, row.count]));
@@ -52,5 +61,5 @@ export function reportRoute({ req, res, db, path }: RouteContext) {
     reached += endedHere;
     return { page, reached, endedHere, averageMs: averageTimes.get(page) ?? 0 };
   }).reverse();
-  return json<DeckReport>(res, { summary, slides, sessions });
+  return json<DeckReport>(res, { summary, slides, sessions, priorities });
 }

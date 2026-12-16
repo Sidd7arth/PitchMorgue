@@ -1,4 +1,4 @@
-import type { Recipient, Session } from './agent/contracts.ts';
+import type { Priority, Recipient, Session } from './agent/contracts.ts';
 
 export interface Deck {
   id: string;
@@ -60,4 +60,5 @@ export interface DeckReport {
   summary: ReadingSummary;
   slides: SlideReport[];
   sessions: SessionReport[];
+  priorities: Priority[];
 }
