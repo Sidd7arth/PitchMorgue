@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172e27">
+  <title>Shared deck | PitchMorgue</title>
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/reader.css">
+  <script type="module" src="/assets/reader.js"></script>
+</head>
+<body class="reader">
+  <header class="site-header reader-header">
+    <div class="site-header-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"></span>PitchMorgue</span>
+      <div id="reader-controls" class="reader-controls" hidden>
+        <label for="slide-number">Slide</label>
+        <input id="slide-number" inputmode="numeric" type="number" min="1" value="1" aria-describedby="slide-total">
+        <span id="slide-total"></span>
+        <button class="reader-button" id="previous" type="button" aria-label="Previous slide">↑</button>
+        <button class="reader-button" id="next" type="button" aria-label="Next slide">↓</button>
+      </div>
+    </div>
+    <progress value="0" max="100" id="document-progress" aria-label="Reading progress"></progress>
+  </header>
+  <main class="reader-main">
+    <h1 id="reader-title">Shared deck</h1>
+    <p class="muted">The sender can see reading activity for this link.</p>
+    <p id="reader-status" class="notice" role="status">Loading slides…</p>
+    <div id="slides" aria-label="Slides"></div>
+  </main>
+</body>
+</html>
