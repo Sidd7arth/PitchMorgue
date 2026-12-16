@@ -1,0 +1,37 @@
+.reader { background: #eeefe6; }
+.reader-header { position: sticky; top: 0; z-index: 2; }
+.reader-header .site-header-inner { min-height: 64px; }
+.reader-controls { display: flex; align-items: center; gap: .55rem; font-size: .86rem; white-space: nowrap; }
+.reader-controls input {
+  width: 3.7rem; padding: .3rem; border: 1px solid #c8d6c8; border-radius: 5px;
+  text-align: center; color: var(--ink); background: var(--surface);
+}
+.reader-button {
+  border: 1px solid #71877c; background: transparent; color: white; border-radius: 5px; min-width: 35px; min-height: 32px;
+}
+.reader-button:hover:not(:disabled) { background: #477363; }
+.reader-button:disabled { cursor: default; }
+#document-progress { display: block; width: 100%; height: 4px; border: 0; appearance: none; background: #3d584e; }
+#document-progress::-webkit-progress-bar { background: #3d584e; }
+#document-progress::-webkit-progress-value { background: var(--amber); }
+#document-progress::-moz-progress-bar { background: var(--amber); }
+.reader-main { max-width: 1100px; margin: 0 auto; padding: 1.7rem clamp(.8rem, 3.5vw, 2rem) 3rem; }
+.reader-main h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin-bottom: .5rem; }
+.reader-main > p { margin-bottom: 1rem; font-size: .9rem; }
+.slide { scroll-margin-top: 85px; margin-bottom: 1.4rem; text-align: center; }
+.slide:last-child { min-height: calc(100dvh - 85px); }
+.slide-figure {
+  display: grid; place-items: center; position: relative; aspect-ratio: 16 / 9;
+  overflow: hidden; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: 0 4px 20px #192b1d15;
+}
+.slide canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.slide-placeholder { padding: .75rem; }
+.slide-caption { display: inline-block; margin-top: .35rem; color: var(--muted); font-size: .8rem; }
+@media (max-width: 480px) {
+  .reader-header .site-header-inner { gap: .45rem; padding-inline: .65rem; }
+  .reader-header .brand { font-size: 1.05rem; gap: .38rem; }
+  .reader-controls { gap: .3rem; }
+  .reader-controls input { width: 2.7rem; }
+  .reader-button { min-width: 27px; }
+}
