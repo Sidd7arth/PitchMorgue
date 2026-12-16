@@ -1,7 +1,7 @@
 # Lane A · Agent core
 
 ## Current status
-SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A5 are complete. S1 takes effect on merge to main. Update this file and TASKS after every task, append new decisions and use HANDOFF only for unfinished work.
+SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A5 are complete. A6 owner routes are implemented. Only the demo claim mount awaits S2. S1 takes effect on merge to main. Update this file and TASKS after every task, append new decisions and use HANDOFF only for unfinished work.
 
 ## Completed tasks
 - S0 | v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | confirmed 10363fc is an ancestor
@@ -17,18 +17,17 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A5 are complete. S1 takes 
 - A5 | Implemented PLAN, deterministic fallback, selected excerpts, strict ACT and quote checks. Both typechecks and all 30 tests passed, including seven pipeline tests using injected responses. No live calls or new dependencies.
 
 ## In progress
-None. A5 exposes runAnalysis(client, telemetry, bodies, recipient) → Promise<Trace> in src/agent/pipeline.ts. For A6r, reconsiderAnalysis(client, original, bodies, recipient, context) runs ACT once with saved observations. Routes, revision limits and persistence are still pending.
+A6 | src/app.ts dispatches /api/agent to agentRoute. src/agent/insights.ts provides getInsight, analyze and decide. Both typechecks and 40 tests passed including 10 new route tests with simulated model responses, cache and lock races, retry, owner checks, version selection and persistence across restart. Zero new dependencies.
 
 ## Next exact step
-Start A6 in TASKS.lane-a.md. Read the HTTP contract and Observe and analyze steps 3 and 9. Implement owner-scoped GET, analyze and decision in src/agent/insights.ts and routes.ts, dispatch in src/app.ts and test in test/agent-routes.test.js.
-- Check ownership and decision lock first. Use readTelemetry(db, owner, deckId, readingId, askPage) and loadSlideTexts(db, owner, deckId). Reject zero furthest with 422. Hash the snapshot with createModelClient().providerOrder and model before PLAN. Coalesce duplicate misses.
-- Recheck ownership and lock before writes. Use validateApprovalEmail(value) from src/agent/verify.ts on the actual edited draft. It trims or throws 422. Persist the selected version and lock atomically. Keep GET inference-free.
+Read HANDOFF.lane-a.md. Check S2 on origin/main and merge main into this lane after B2 lands. Mount only POST /api/agent/demo/claim in src/agent/routes.ts and verify its gates before checking off A6. No Lane B edits.
+- For A6r use reconsiderAnalysis(client, original, bodies, recipient, context) from src/agent/pipeline.ts. Scope the target to the authenticated reading and keep its original trace. GET and cached analyze already return a saved revision.
 
 ## Known issues/blockers
-S2 is needed only for mounting B2's demo claim handler. Confirm its merge before importing. No cloud credentials or installed Ollama models at A4. A7 needs a live free run. Large-deck upload latency remains unmeasured. Substring checks establish quote presence only. Language scans may miss paraphrases, so require founder review.
+At the A6 check origin/main was 64c847f without B2 or its S2 line. /api/agent/demo/claim returns 404. No cloud credentials or installed Ollama models at A4. A7 needs a live free run. Large-deck upload latency remains unmeasured. Substring checks establish quote presence only. Language scans may miss paraphrases, so require founder review.
 
 ## How to run/test
-From root on Node >=22.13.0 use `npm ci` on fresh checkout, `npm test`, `npm run dev`. For A5 alone run `node --experimental-strip-types --test test/agent-pipeline.test.js`. Local default http://127.0.0.1:3000.
+From root on Node >=22.13.0 use `npm ci` on fresh checkout, `npm test`, `npm run dev`. For A6 alone run `node --experimental-strip-types --test test/agent-routes.test.js`. Local default http://127.0.0.1:3000.
 
 ## Env setup state
 Root .env.example has blank settings. For live analysis, set LLM_PROVIDER, LLM_MODEL and the corresponding key or loopback OLLAMA_BASE_URL in ignored .env. Use a verified free project or installed local open-weight model. Leave LLM_FALLBACK empty unless providers accept the same model ID. Run `node --env-file=.env --experimental-strip-types server.ts`. Keep PORT commented unless supplying a value.
