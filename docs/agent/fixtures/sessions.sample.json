@@ -36,5 +36,19 @@
       "reopened": 0,
       "activeMs": 219000
     }
+  ],
+  "priorities": [
+    {
+      "readingId": "fixtureReading400000000000000000",
+      "reason": "return"
+    },
+    {
+      "readingId": "fixtureReading100000000000000000",
+      "reason": "sustained"
+    },
+    {
+      "readingId": "fixtureReading200000000000000000",
+      "reason": "early_stop"
+    }
   ]
 }

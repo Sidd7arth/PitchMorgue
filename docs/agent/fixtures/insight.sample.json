@@ -64,7 +64,8 @@
           "quote": "Initial focus: regional chains",
           "verified": true
         }
-      ]
+      ],
+      "alternative": "The investor may have paused to check the market estimate or been interrupted."
     },
     "proposedAction": {
       "email": "Hi Mira,\n\nThanks for considering Northstar Pantry. Would a short breakdown of our market sizing and why we’re starting with regional chains be helpful? I’d be happy to walk through the assumptions behind our pilot strategy.\n\nBest,\nAri",
@@ -79,5 +80,7 @@
   },
   "status": "pending",
   "finalEmail": null,
-  "decidedAt": null
+  "decidedAt": null,
+  "revision": null,
+  "selectedVersion": null
 }

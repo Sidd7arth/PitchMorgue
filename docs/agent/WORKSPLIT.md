@@ -1,6 +1,13 @@
 # Two people, two long-lived branches
 
-Start after plan approval and merge. Confirm names and skills with the user. Use [the contract](AGENT_SPEC.md), [fixtures](fixtures/) and [sync list](TASKS.md). A and B each budget about 7 hours of task time before joint checks. Times are estimates, not measurements.
+Sanjay approved the MVP. Start after the plan PR merges to main.
+
+|Owner|Branch|First task and MVP responsibilities|
+|---|---|---|
+|SanjaySagarReddy · A|`agent/lane-a-sanjay`|A0 then schema, ranking rules, AI pipeline, reconsideration and decision lock|
+|Sidd7arth · B|`agent/lane-b-sidd7arth`|B1 fixture client then demo, priority list, context form, comparison and selection|
+
+Use [the contract](AGENT_SPEC.md), [fixtures](fixtures/) and [sync list](TASKS.md). Budget about 7–8 hours per person including joint checks. Times are estimates.
 
 ## File ownership in Phase 2
 
@@ -18,14 +25,14 @@ No direct cross-lane edits. Ask the owner for a tiny dedicated commit and log th
 
 ## Parallel path
 
-- A publishes types/schema and report/link changes first. B starts from fixture JSON via injected test transport and independent JSDoc shapes, writes the claim handler without editing the router, then builds the UI. No browser import of docs or server modules. Use Node tests with synthetic data, never a default mock endpoint.
+- A publishes types/schema and report/link changes first. B starts from sessions, insight and revised fixture JSON via injected test transport and independent JSDoc shapes, writes the claim handler without editing the router, then builds the UI. No browser import of docs or server modules. Use Node tests with synthetic data, never a default mock endpoint.
 - B can prepare PDF and session arrays before S1. Only DB verification needs S1. A can implement analysis without the claim handler. Register claim after S2. If late, take the next independent task, review the other PR or rehearse the README.
-- B hands A a tested claim handler. A hands B the routes. B switches tests to a real owner session at S4, keeping fixtures for regression. A checks persistence and provider behavior while B checks copy and lock UX.
+- B hands A a tested claim handler. A hands B the routes. B switches tests to a real owner session at S4, keeping fixtures for regression. A checks persistence, revision races and provider behavior while B checks ranking, comparison, copy and lock UX.
 - If ahead, review diffs, run black-box edge cases (wrong browser, blank deck, duplicate click, clipboard denied), share reproduction steps or help narrate and time the video. Only B edits demo docs. Only the owner patches failures.
 
 ## Git and clock
 
-From clean main after S0, run `git pull --ff-only`, then `git switch -c agent/lane-a-name` or `git switch -c agent/lane-b-name` replacing name with your agreed handle. Publish with `git push -u origin HEAD`. Commit only owned paths with `A: ` or `B: ` prefix. Push anytime. Never push directly to main, force-push shared history, commit local env files or keys, or reformat unrelated lines.
+From clean main after S0, run `git pull --ff-only`, then `git switch -c agent/lane-a-sanjay` (Sanjay) or `git switch -c agent/lane-b-sidd7arth` (Sidd7arth). Publish with `git push -u origin HEAD`. Commit only owned paths with `A: ` or `B: ` prefix. Push anytime. Never push directly to main, force-push shared history, commit local env files or keys, or reformat unrelated lines.
 
 Open small PRs to main after each Done when check. Use merge commits to keep long-lived branch ancestry. Every few hours and at handoffs run `git fetch origin` then `git merge origin/main` on published lanes. Rebase only unpublished commits. Check `git diff --name-only origin/main...HEAD` before PR. A merge plus producer STATE line signals readiness. If fixes are needed, keep the gate pending.
 
