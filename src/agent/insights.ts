@@ -5,7 +5,7 @@ import { digest, secret } from '../owner.ts';
 import { readRow, transaction } from '../store.ts';
 import type { Insight, Recipient } from './contracts.ts';
 import { loadSlideTexts } from './pdf.ts';
-import { runAnalysis } from './pipeline.ts';
+import { normalizeContext, reconsiderAnalysis, runAnalysis } from './pipeline.ts';
 import { createModelClient } from './provider.ts';
 import { readRecipient } from './recipient.ts';
 import { readTelemetry } from './telemetry.ts';
@@ -26,8 +26,35 @@ interface AnalysisResult {
   cached: boolean;
 }
 
-const inFlight = new WeakMap<DatabaseSync, Map<string, Promise<AnalysisResult>>>();
+interface PendingAnalysis {
+  hash: string;
+  work: Promise<AnalysisResult>;
+}
+
+const inFlight = new WeakMap<DatabaseSync, Map<string, PendingAnalysis>>();
 const conflict = () => new HttpError(409, 'This decision is unavailable. Reload the session.');
+
+async function coalesce(
+  db: DatabaseSync, hash: string, generate: () => Promise<AnalysisResult>, key = hash,
+): Promise<AnalysisResult> {
+  let pending = inFlight.get(db);
+  if (!pending) {
+    pending = new Map();
+    inFlight.set(db, pending);
+  }
+  const existing = pending.get(key);
+  if (existing) {
+    if (existing.hash !== hash) throw conflict();
+    return { insight: (await existing.work).insight, cached: true };
+  }
+  const work = generate();
+  pending.set(key, { hash, work });
+  try {
+    return await work;
+  } finally {
+    pending.delete(key);
+  }
+}
 
 function requireReading(db: DatabaseSync, { owner, deckId, readingId }: ReadingScope): Recipient {
   ownedDeck(db, owner, deckId);
@@ -95,15 +122,7 @@ export async function analyze(
   const hit = findInsight(db, readingId, hash);
   if (hit) return { insight: hit, cached: true };
 
-  let pending = inFlight.get(db);
-  if (!pending) {
-    pending = new Map();
-    inFlight.set(db, pending);
-  }
-  const existing = pending.get(hash);
-  if (existing) return { insight: (await existing).insight, cached: true };
-
-  async function generate(): Promise<AnalysisResult> {
+  return coalesce(db, hash, async () => {
     const trace = await runAnalysis(client, telemetry, bodies, recipient);
     return transaction(db, () => {
       requireReading(db, scope);
@@ -116,15 +135,52 @@ export async function analyze(
       if (!row) throw missing();
       return { insight: toInsight(row), cached: false };
     });
-  }
+  });
+}
 
-  const work = generate();
-  pending.set(hash, work);
-  try {
-    return await work;
-  } finally {
-    pending.delete(hash);
-  }
+function revisionTarget(db: DatabaseSync, readingId: string, insightId: string, context: string): Insight {
+  const row = db.prepare(`
+    SELECT ${columns}, EXISTS (
+      SELECT 1 FROM agent_insights WHERE reading_id = ? AND status <> 'pending'
+    ) AS locked
+    FROM agent_insights WHERE id = ? AND reading_id = ?
+  `).get(readingId, insightId, readingId);
+  if (!row) throw missing();
+  if (row.locked) throw conflict();
+  const insight = toInsight(row);
+  if (insight.revision && insight.revision.context !== context) throw conflict();
+  return insight;
+}
+
+export async function reconsider(
+  db: DatabaseSync, scope: ReadingScope, insightId: string, input: unknown,
+): Promise<AnalysisResult> {
+  const context = normalizeContext(input);
+  const { owner, deckId, readingId } = scope;
+  requireReading(db, scope);
+  const original = revisionTarget(db, readingId, insightId, context);
+  if (original.revision) return { insight: original, cached: true };
+
+  // Only one note may be in flight per insight. Identical submissions share its ACT.
+  const hash = digest(JSON.stringify([insightId, context]));
+  return coalesce(db, hash, async () => {
+    const bodies = await loadSlideTexts(db, owner, deckId);
+    const recipient = requireReading(db, scope);
+    const trace = await reconsiderAnalysis(createModelClient(), original.trace, bodies, recipient, context);
+    return transaction(db, () => {
+      requireReading(db, scope);
+      const winner = revisionTarget(db, readingId, insightId, context);
+      if (winner.revision) return { insight: winner, cached: true };
+      const revision = { context, createdAt: Date.now(), trace };
+      const row = db.prepare(`
+        UPDATE agent_insights SET revision_json = ?
+        WHERE id = ? AND reading_id = ? AND status = 'pending' AND revision_json IS NULL
+        RETURNING ${columns}
+      `).get(JSON.stringify(revision), insightId, readingId);
+      if (!row) throw conflict();
+      return { insight: toInsight(row), cached: false };
+    });
+  }, insightId);
 }
 
 export function decide(db: DatabaseSync, scope: ReadingScope, input: Decision): Insight {

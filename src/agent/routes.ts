@@ -1,7 +1,7 @@
 import { HttpError, json, missing, readJson } from '../http.ts';
 import type { RouteContext } from '../http.ts';
 import { currentOwner, validSecret } from '../owner.ts';
-import { analyze, decide, getInsight } from './insights.ts';
+import { analyze, decide, getInsight, reconsider } from './insights.ts';
 import type { Decision } from './insights.ts';
 
 function parseDecision(body: Record<string, unknown>): Decision {
@@ -36,6 +36,13 @@ export async function agentRoute({ req, res, db, path }: RouteContext): Promise<
         throw new HttpError(400, 'Provide an ask slide or null.');
       }
       return json(res, await analyze(db, scope, askPage));
+    }
+    if (action === 'reconsider') {
+      const body = await readJson(req);
+      if (Object.keys(body).length !== 2 || !validSecret(body.insightId)) {
+        throw new HttpError(400, 'Provide an insight ID and context.');
+      }
+      return json(res, await reconsider(db, scope, body.insightId, body.context));
     }
     if (action === 'decision') {
       const decision = parseDecision(await readJson(req));

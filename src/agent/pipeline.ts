@@ -53,14 +53,19 @@ export async function runAnalysis(
   return interpret(client, { telemetry, plan, slides, telemetryOnly }, bodies, recipient);
 }
 
+export function normalizeContext(input: unknown): string {
+  const context = typeof input === 'string' ? input.trim() : '';
+  if (!context || context.length > 500) {
+    throw new HttpError(400, 'Enter 1 to 500 characters of context.');
+  }
+  return context;
+}
+
 export async function reconsiderAnalysis(
   client: ModelClient, original: Trace, bodies: readonly string[], recipient: Recipient, context: string,
 ): Promise<Trace> {
-  if (typeof context !== 'string' || !context.trim() || context.trim().length > 500) {
-    throw new HttpError(400, 'Enter 1 to 500 characters of context.');
-  }
   const { telemetry, plan, slides, telemetryOnly, diagnosis } = original;
   return interpret(client, { telemetry, plan, slides, telemetryOnly }, bodies, recipient, {
-    originalDiagnosis: diagnosis, context: context.trim(),
+    originalDiagnosis: diagnosis, context: normalizeContext(context),
   });
 }
