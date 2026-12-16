@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { SQLOutputValue } from 'node:sqlite';
+import { ensureAgentSchema } from './agent/schema.ts';
 
 type Column = 'text' | 'number' | 'nullableNumber' | 'flag';
 type ColumnValue<T extends Column> =
@@ -72,6 +73,7 @@ export function openStore(dataDir: string) {
         PRIMARY KEY (reading_id, page)
       );
     `);
+    transaction(db, () => ensureAgentSchema(db));
     return db;
   } catch (error) {
     db.close();
