@@ -30,7 +30,7 @@ export function reportRoute({ req, res, db, path }: RouteContext) {
     WHERE l.deck_id = ? AND r.furthest > 0 GROUP BY r.furthest
   `).all(id).map((row) => readRow(row, { page: 'number', count: 'number' }));
   const sessions = db.prepare(`
-    SELECT r.started_at AS startedAt, l.label, r.furthest, r.depth,
+    SELECT r.id, r.started_at AS startedAt, l.label, r.furthest, r.depth,
       EXISTS (SELECT 1 FROM readings earlier
         WHERE earlier.token = r.token AND earlier.visitor = r.visitor
           AND (earlier.started_at < r.started_at OR
@@ -39,7 +39,8 @@ export function reportRoute({ req, res, db, path }: RouteContext) {
     FROM readings r JOIN links l ON l.token = r.token
     WHERE l.deck_id = ? ORDER BY r.started_at DESC, r.rowid DESC LIMIT 100
   `).all(id).map((row) => readRow(row, {
-    startedAt: 'number', label: 'text', furthest: 'number', depth: 'number', reopened: 'flag', activeMs: 'number',
+    id: 'text', startedAt: 'number', label: 'text', furthest: 'number', depth: 'number',
+    reopened: 'flag', activeMs: 'number',
   }));
 
   const averageTimes = new Map(attention.map((row) => [row.page, row.averageMs]));
