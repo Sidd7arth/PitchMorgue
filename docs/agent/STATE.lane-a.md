@@ -1,7 +1,7 @@
 # Lane A · Agent core
 
 ## Current status
-SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A5 are complete. A6 owner routes are implemented. Only the demo claim mount awaits S2. S1 takes effect on merge to main. Update this file and TASKS after every task, append new decisions and use HANDOFF only for unfinished work.
+SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A5 and A6r are complete. A6 owner routes are implemented. Only the demo claim mount awaits S2. S1 takes effect on merge to main. Update this file and TASKS after every task, append new decisions and use HANDOFF only for unfinished work.
 
 ## Completed tasks
 - S0 | v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | confirmed 10363fc is an ancestor
@@ -15,19 +15,21 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A5 are complete. A6 owner 
 - A4 | Server-only native fetch adapter for Gemini, Groq and local Ollama. Both typechecks and 23 tests passed, including seven provider tests using stubbed fetch and a local HTTP server. No new dependencies. [Google pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite) lists free input and output for gemini-3.5-flash-lite as of Dec 17. No live inference verified.
 
 - A5 | Implemented PLAN, deterministic fallback, selected excerpts, strict ACT and quote checks. Both typechecks and all 30 tests passed, including seven pipeline tests using injected responses. No live calls or new dependencies.
+- A6r | Owner-only POST /reconsider accepts 1–500 trimmed characters. One revised ACT uses the saved observations and original diagnosis. GET and cached Analyze retain both traces. Identical notes share work and a stored result. Conflicting notes return 409. A decision on any snapshot locks the reading. No new dependencies.
+- S3 | Lane A owner GET, analyze, reconsider and decision endpoints | A6 core d580c9a, A6r 1e5427e | Both typechecks and 51 tests passed. The 11 reconsideration tests cover access, fixed facts, evidence and email verification, retry, concurrent writes, either approval and rejection with simulated model replies.
 
 ## In progress
-A6 | src/app.ts dispatches /api/agent to agentRoute. src/agent/insights.ts provides getInsight, analyze and decide. Both typechecks and 40 tests passed including 10 new route tests with simulated model responses, cache and lock races, retry, owner checks, version selection and persistence across restart. Zero new dependencies.
+A6 | src/app.ts dispatches /api/agent to agentRoute. Only the demo mount and its gate tests remain. S3 is pending until A6 including the demo, A6r and B3–B6 including B4p and B5r merge to main with both lanes' evidence.
 
 ## Next exact step
 Read HANDOFF.lane-a.md. Check S2 on origin/main and merge main into this lane after B2 lands. Mount only POST /api/agent/demo/claim in src/agent/routes.ts and verify its gates before checking off A6. No Lane B edits.
-- For A6r use reconsiderAnalysis(client, original, bodies, recipient, context) from src/agent/pipeline.ts. Scope the target to the authenticated reading and keep its original trace. GET and cached analyze already return a saved revision.
+After S3, run A7 on fresh main with a real free provider.
 
 ## Known issues/blockers
-At the A6 check origin/main was 64c847f without B2 or its S2 line. /api/agent/demo/claim returns 404. No cloud credentials or installed Ollama models at A4. A7 needs a live free run. Large-deck upload latency remains unmeasured. Substring checks establish quote presence only. Language scans may miss paraphrases, so require founder review.
+At the A6r recheck origin/main was 64c847f without B2 or its S2 line. /api/agent/demo/claim returns 404. No cloud credentials or installed Ollama models at A4. A7 needs a live free run. Large-deck upload latency remains unmeasured. Substring checks establish quote presence only. Language scans may miss paraphrases, so require founder review.
 
 ## How to run/test
-From root on Node >=22.13.0 use `npm ci` on fresh checkout, `npm test`, `npm run dev`. For A6 alone run `node --experimental-strip-types --test test/agent-routes.test.js`. Local default http://127.0.0.1:3000.
+From root on Node >=22.13.0 use `npm ci` on fresh checkout, `npm test`, `npm run dev`. For A6 and A6r run `node --experimental-strip-types --test test/agent-routes.test.js test/agent-reconsider.test.js`. Local default http://127.0.0.1:3000.
 
 ## Env setup state
 Root .env.example has blank settings. For live analysis, set LLM_PROVIDER, LLM_MODEL and the corresponding key or loopback OLLAMA_BASE_URL in ignored .env. Use a verified free project or installed local open-weight model. Leave LLM_FALLBACK empty unless providers accept the same model ID. Run `node --env-file=.env --experimental-strip-types server.ts`. Keep PORT commented unless supplying a value.
