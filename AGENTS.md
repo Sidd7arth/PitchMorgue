@@ -23,6 +23,7 @@ Phase 1 is planning only on agent/plan. Wait for user approval and merged plan b
 
 ## Ownership and Git
 
+- SanjaySagarReddy is Sanjay, Sidd7arth is his teammate. Commit on behalf of the person running the lane. On Sanjay's checkout verify both Git identities are SanjaySagarReddy. Never add a Codex author, committer or co-author trailer. Preserve existing history. Disclose AI development assistance separately in the submission.
 - A owns server, schema, dependencies, config, .env.example, core tests, contracts, fixtures and planning docs. B owns public/, src/agent/demo/, scripts/agent/, UI/demo tests, README and DEMO.md. See WORKSPLIT for exact exceptions.
 - Each owns its STATE, HANDOFF and lane TASKS. Both may append their own DECISIONS lines. No other cross-lane edits. Coordinate via owner commits.
 - Stable AGENT_MAP, AGENT_SPEC and FEASIBILITY change only with reality via PR plus decision entry. Flag contract changes in next STATE and notify other lane.

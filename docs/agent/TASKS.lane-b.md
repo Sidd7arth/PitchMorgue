@@ -11,3 +11,13 @@ One checkbox per fresh session. Paths are repo-relative. Every task also owns do
 - [ ] **B7 · combined rehearsal** (45 min, S3). Files `docs/agent/DEMO.md`, `test/agent-demo.test.js`. Done when real claim, three stories, verified evidence, edit/copy, reject, lock after reload, clipboard fallback and no automatic calls checked. Write reproducible shot list and publish B side of S4. Return defects to owning task.
 - [ ] **B8 · submission** (55 min, S0 for draft, S4 for results). Files `README.md`, `docs/agent/DEMO.md`. Done when clean setup, env, privacy, limitations, attribution check and demo commands verified. Include **Time-Saved Report** with matched manual vs assisted diagnosis + email + slide fix through review, n [ ], manual [ ] s, assisted [ ] s including latency, difference [ ] s, cache state [ ]. **Human Judgment** records original [ ], edit/reject [ ], rationale [ ], final decision [ ]. Use actual measurements only, label missing values unmeasured. Record demo outside Git.
 - [ ] **B9 · polish** (20 min, B6, cuttable before freeze). Files `public/agent.css`. Done when extra narrow-screen spacing reviewed without changing existing dashboard styles, or marked cut with reason.
+
+## B8 submission checklist
+
+Use the [official requirements](https://ai-agents-founders-hetic-26.devpost.com/) and [rules §2](https://ai-agents-founders-hetic-26.devpost.com/rules). Submit before Dec 18, 17:00 Paris / 21:30 IST despite the later page banner.
+
+- [ ] English Devpost page, public repository with install steps and a no-cost test environment. Verify a clean checkout with fictional data on the other machine. Never publish credentials.
+- [ ] YouTube or Vimeo video ≤3 minutes showing a complete run, evidence review and a founder decision. Show why the founder edits or rejects a suggestion.
+- [ ] Architecture diagram in README covering owner checks, SQLite, PLAN, slide lookup, ACT, verification and human review.
+- [ ] AI Disclosure Statement covering each tool, model, provider, role, plan and estimated calls or tokens per run. Include Codex development assistance separately from runtime inference. Report cache hits and retry behavior accurately.
+- [ ] Time-Saved Report and Human Judgment evidence per B8. Responsible AI section covering data, privacy, bias, limitations and failure cases. Declare reused components.
