@@ -1,0 +1,10 @@
+# Decisions · append only
+
+One line per decision. Date | lane | decision | reason | rejected alternatives. Flag contract changes in STATE and tell the other lane.
+
+- 2026-12-17 | A+B plan | Keep native Node, checked flat JS and SQLite. Use existing PDF packages | Matches app and deadline | Rejected framework rewrite, migrations and new SDKs.
+- 2026-12-17 | A plan | Ask page per analysis, positive dwell required for reachedAsk | Furthest may skip pages and decks INSERT is positional | Rejected automatic last-page assumption and extra decks column.
+- 2026-12-17 | B plan | Three investor stories across four readings, one local sentinel claim | Real reopen requires a previous reading and browser ownership | Rejected fake return flag and arbitrary deck reassignment.
+- 2026-12-17 | A+B plan | Contract and fixtures first, A owns routing and B supplies isolated demo handler | Independent commits and testable handoff | Rejected joint edits to app.ts and runtime mock by default.
+- 2026-12-17 | A plan | Lock decisions per reading and keep reviewed email separate | Prevent duplicate approvals and preserve model output | Rejected regenerating a decided insight or overwriting the original.
+- 2026-12-17 | A+B plan | Prefer one persistent local demo host and confirm free model before rehearsal | Storage and cloud quota are unverified | Rejected relying on ephemeral storage or paid fallback.
