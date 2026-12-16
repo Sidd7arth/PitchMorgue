@@ -1,6 +1,7 @@
 import { currentOwner, secret } from './owner.ts';
 import { empty, HttpError, json, missing } from './http.ts';
 import { readDeckPdf } from './pdf.ts';
+import { loadSlideTexts } from './agent/pdf.ts';
 import { readRow } from './store.ts';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Deck, DeckList } from './contracts.ts';
@@ -36,6 +37,11 @@ export async function decksRoute({ req, res, url, db, config, path }: RouteConte
     db.prepare('INSERT INTO decks VALUES (?, ?, ?, ?, ?, ?)').run(
       deck.id, owner, title, pages, bytes, deck.createdAt,
     );
+    try {
+      await loadSlideTexts(db, owner, deck.id, bytes);
+    } catch {
+      // The PDF is already saved. Analysis can rebuild missing slide rows later.
+    }
     return json(res, deck, 201);
   }
   if (path.length !== 2 || !id) throw missing();

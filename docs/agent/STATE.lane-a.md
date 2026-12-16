@@ -1,7 +1,7 @@
 # Lane A · Agent core
 
 ## Current status
-SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A2p are complete. S1 takes effect on merge to main. Lane B can then pull main and verify the demo seed and link form against the live owner APIs.
+SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A3 are complete. S1 takes effect on merge to main. Update this file and TASKS after every task, append new decisions and use HANDOFF only for unfinished work.
 
 ## Completed tasks
 - S0 | v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | confirmed 10363fc is an ancestor
@@ -10,18 +10,19 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A2p are complete. S1 takes
 - A2 | Owner link POST and GET support nullable recipientName and recipientFirm. Report sessions include readings.id. Both typechecks and all seven tests passed, including label-only compatibility, input limits, owner isolation, public metadata and return visits. Zero new dependencies.
 - A2p | Owner reports return up to three priorities from the latest 100 sessions. Fixture order is Partner (return), Seed VC (sustained), Angel (early_stop). No new dependencies.
 - S1 | Schema and revision types, recipient metadata, report session IDs and ranked priorities | A1 6ebab39, A2 9fae045, A2p 82abbc3 | Both typechecks and 12 tests passed, including legacy DB reopen, fixture compatibility, owner isolation, ranking ties, privacy and zero model calls.
+- A3 | Upload extracts page text from a copy using PDF.js, storing all pages atomically. Both typechecks and 16 tests passed including unchanged PDF bytes, blank pages, rollback, legacy backfill, owner isolation, sparse dwell, return visits, skipped asks and drop-off. Zero new dependencies.
 
 ## In progress
-None. S1 evidence is recorded above. No changes to the frozen contract.
+None. For A6, call readTelemetry(db, owner, deckId, readingId, askPage) from src/agent/telemetry.ts after checking ownership. Reject furthest = 0 with 422 before inference. Await loadSlideTexts(db, owner, deckId) from src/agent/pdf.ts for ordered bodies. Empty selected excerpts require the telemetry-only notice. Recheck ownership before writes.
 
 ## Next exact step
-Start A3 in TASKS.lane-a.md. Read Observe and analyze steps 1–2 in AGENT_SPEC.md. Implement src/agent/pdf.ts and src/agent/telemetry.ts, hook upload in src/decks.ts and cover extraction and session facts in test/agent-observe.test.js.
+Start A4 in TASKS.lane-a.md. Read Server environment in AGENT_SPEC.md and implement src/agent/provider.ts. Test the three providers, failure handling and secret redaction with stubbed fetch in test/agent-provider.test.js. Confirm one free model is available without exposing keys.
 
 ## Known issues/blockers
-Free provider/model access unverified. Server PDF.js import passed, extraction unverified. B2 supplies claim handler before mount.
+Free provider/model access unverified. No OCR. Extraction runs during upload, so large-deck latency remains unmeasured. A6 wires the Analyze endpoint. B2 supplies the claim handler before mount.
 
 ## How to run/test
-From root on Node >=22.13.0 use `npm ci` on fresh checkout, `npm test`, `npm run dev`. For A2p alone run `node --experimental-strip-types --test test/agent-priority.test.js`. Local default http://127.0.0.1:3000.
+From root on Node >=22.13.0 use `npm ci` on fresh checkout, `npm test`, `npm run dev`. For A3 alone run `node --experimental-strip-types --test test/agent-observe.test.js`. Local default http://127.0.0.1:3000.
 
 ## Env setup state
-Root .env.example has blank settings. For local use copy it to .env and run `node --env-file=.env --experimental-strip-types server.ts`. Keep PORT commented unless supplying a value. No credentials needed for A3.
+Root .env.example has blank settings. For local use copy it to .env and run `node --env-file=.env --experimental-strip-types server.ts`. Keep PORT commented unless supplying a value. A3 made no env changes or model calls.
