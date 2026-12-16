@@ -1,6 +1,6 @@
-import { el } from './client.js';
+import { el, errorMessage, find } from './client.js';
 
-const main = document.querySelector('#workspace');
+const main = find(document, '#workspace', 'main');
 
 try {
   const [, route, id] = location.pathname.split('/');
@@ -12,7 +12,7 @@ try {
     await renderLibrary(main);
   }
 } catch (error) {
-  const message = el('p', 'notice error', error.message);
+  const message = el('p', 'notice error', errorMessage(error));
   message.setAttribute('role', 'alert');
   main.replaceChildren(message);
 } finally {

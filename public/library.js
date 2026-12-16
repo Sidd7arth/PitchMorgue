@@ -1,7 +1,8 @@
-import { api, displayDate, el, showError } from './client.js';
+import { displayDate, el, find, listDecks, showError, uploadDeck } from './client.js';
 
+/** @param {HTMLElement} root */
 export async function renderLibrary(root) {
-  const { decks } = await api('/decks');
+  const { decks } = await listDecks();
   root.innerHTML = `
     <section class="library-hero">
       <div>
@@ -33,12 +34,13 @@ export async function renderLibrary(root) {
       </section>
     </div>`;
 
-  root.querySelector('.count').textContent = String(decks.length);
-  const list = root.querySelector('#deck-list');
+  find(root, '.count', 'span').textContent = String(decks.length);
+  const list = find(root, '#deck-list', 'div');
   if (!decks.length) {
     const emptyState = el('div', 'library-empty');
-    emptyState.append(el('span', 'empty-icon', '▤'), el('p', '', 'No decks yet'));
-    emptyState.firstElementChild.setAttribute('aria-hidden', 'true');
+    const icon = el('span', 'empty-icon', '▤');
+    icon.setAttribute('aria-hidden', 'true');
+    emptyState.append(icon, el('p', '', 'No decks yet'));
     emptyState.append(el('p', 'muted', 'Upload a PDF to create your first share link.'));
     list.append(emptyState);
   }
@@ -56,16 +58,16 @@ export async function renderLibrary(root) {
     list.append(row);
   }
 
-  const form = root.querySelector('#upload-form');
-  const picker = form.elements.pdf;
-  const title = form.elements.title;
-  const label = form.querySelector('#file-label');
-  const zone = form.querySelector('.drop-zone');
-  const submit = form.querySelector('button');
-  const error = form.querySelector('[role="alert"]');
+  const form = find(root, '#upload-form', 'form');
+  const picker = find(form, '#deck-file', 'input');
+  const title = find(form, '#deck-title', 'input');
+  const label = find(form, '#file-label', 'span');
+  const zone = find(form, '.drop-zone', 'label');
+  const submit = find(form, 'button', 'button');
+  const error = find(form, '[role="alert"]', 'p');
 
   function updateFile() {
-    const file = picker.files[0];
+    const file = picker.files?.[0];
     label.textContent = file?.name || 'Choose a PDF or drop it here';
     if (file && !title.value.trim()) title.value = file.name.replace(/\.pdf$/i, '').slice(0, 120);
     error.hidden = true;
@@ -80,9 +82,10 @@ export async function renderLibrary(root) {
   zone.addEventListener('drop', (event) => {
     event.preventDefault();
     zone.classList.remove('dragging');
-    if (!event.dataTransfer.files.length) return;
+    const file = event.dataTransfer?.files[0];
+    if (!file) return;
     const transfer = new DataTransfer();
-    transfer.items.add(event.dataTransfer.files[0]);
+    transfer.items.add(file);
     picker.files = transfer.files;
     updateFile();
   });
@@ -90,18 +93,14 @@ export async function renderLibrary(root) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (submit.disabled) return;
-    const file = picker.files[0];
+    const file = picker.files?.[0];
+    if (!file) return;
     error.hidden = true;
     if (file.size > 30 * 1024 * 1024) return showError(error, new Error('Choose a PDF under 30 MB.'));
     submit.disabled = true;
     submit.textContent = 'Uploading…';
     try {
-      const params = new URLSearchParams({ title: title.value });
-      const deck = await api('/decks?' + params, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/pdf' },
-        body: file,
-      });
+      const deck = await uploadDeck(title.value, file);
       location.assign('/decks/' + deck.id);
     } catch (failure) {
       showError(error, failure);

@@ -1,8 +1,31 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import type { SQLOutputValue } from 'node:sqlite';
 
-export function openStore(dataDir) {
+type Column = 'text' | 'number' | 'nullableNumber' | 'flag';
+type ColumnValue<T extends Column> =
+  T extends 'text' ? string :
+  T extends 'nullableNumber' ? number | null :
+  T extends 'flag' ? 0 | 1 : number;
+
+export function readRow<const T extends Record<string, Column>>(
+  row: Record<string, SQLOutputValue> | undefined,
+  columns: T,
+): { [K in keyof T]: ColumnValue<T[K]> } {
+  const result = Object.entries(columns).map(([name, type]) => {
+    const value = row?.[name];
+    const valid = type === 'text' ? typeof value === 'string' :
+      type === 'number' ? typeof value === 'number' :
+      type === 'nullableNumber' ? typeof value === 'number' || value === null :
+      value === 0 || value === 1;
+    if (!valid) throw new Error('Unexpected database value for ' + name);
+    return [name, value];
+  });
+  return Object.fromEntries(result) as { [K in keyof T]: ColumnValue<T[K]> };
+}
+
+export function openStore(dataDir: string) {
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(join(dataDir, 'pitchmorgue.sqlite'));
   try {
@@ -56,7 +79,7 @@ export function openStore(dataDir) {
   }
 }
 
-export function transaction(db, run) {
+export function transaction<T>(db: DatabaseSync, run: () => T): T {
   db.exec('BEGIN IMMEDIATE');
   try {
     const result = run();

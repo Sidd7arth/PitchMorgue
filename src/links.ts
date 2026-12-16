@@ -1,10 +1,14 @@
-import { currentOwner, secret } from './owner.js';
-import { ownedDeck } from './decks.js';
-import { empty, HttpError, json, missing, readJson } from './http.js';
+import { currentOwner, secret } from './owner.ts';
+import { ownedDeck } from './decks.ts';
+import { empty, HttpError, json, missing, readJson } from './http.ts';
+import { readRow } from './store.ts';
+import type { LinkList, ShareLink } from './contracts.ts';
+import type { RouteContext } from './http.ts';
 
-export async function linksRoute({ req, res, db, path }) {
+export async function linksRoute({ req, res, db, path }: RouteContext) {
   const [, deckId, , token] = path;
   const owner = currentOwner(req, res);
+  if (!deckId) throw missing();
   ownedDeck(db, owner, deckId);
 
   if (path.length === 3 && req.method === 'GET') {
@@ -12,14 +16,16 @@ export async function linksRoute({ req, res, db, path }) {
       SELECT l.token, l.label, l.created_at AS createdAt, l.revoked_at AS revokedAt,
         (SELECT COUNT(*) FROM readings r WHERE r.token = l.token) AS opens
       FROM links l WHERE l.deck_id = ? ORDER BY l.created_at DESC
-    `).all(deckId);
-    return json(res, { links });
+    `).all(deckId).map((row) => readRow(row, {
+      token: 'text', label: 'text', createdAt: 'number', revokedAt: 'nullableNumber', opens: 'number',
+    }));
+    return json<LinkList>(res, { links });
   }
   if (path.length === 3 && req.method === 'POST') {
     const { label } = await readJson(req);
     const name = typeof label === 'string' ? label.trim() : '';
     if (!name || name.length > 100) throw new HttpError(400, 'Enter a link label of 1 to 100 characters.');
-    const link = { token: secret(), label: name, createdAt: Date.now(), revokedAt: null, opens: 0 };
+    const link: ShareLink = { token: secret(), label: name, createdAt: Date.now(), revokedAt: null, opens: 0 };
     const result = db.prepare(`
       INSERT INTO links (token, deck_id, label, created_at)
       SELECT ?, id, ?, ? FROM decks WHERE id = ? AND owner = ?
@@ -27,7 +33,7 @@ export async function linksRoute({ req, res, db, path }) {
     if (!result.changes) throw missing();
     return json(res, link, 201);
   }
-  if (path.length === 4 && req.method === 'DELETE') {
+  if (path.length === 4 && token && req.method === 'DELETE') {
     const result = db.prepare(`
       UPDATE links SET revoked_at = COALESCE(revoked_at, ?) WHERE token = ? AND deck_id = ?
     `).run(Date.now(), token, deckId);

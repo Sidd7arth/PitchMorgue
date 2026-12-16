@@ -1,13 +1,19 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { HttpError } from './http.js';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { HttpError } from './http.ts';
 
 export const secret = () => randomBytes(24).toString('base64url');
-export const validSecret = (value) => typeof value === 'string' && /^[A-Za-z0-9_-]{32}$/.test(value);
-export const digest = (value) => createHash('sha256').update(value).digest('hex');
+export const validSecret = (value: unknown): value is string =>
+  typeof value === 'string' && /^[A-Za-z0-9_-]{32}$/.test(value);
+export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 
 const cookieName = 'pitchmorgue_owner';
 
-export function currentOwner(req, res, { create = false, secure = false } = {}) {
+export function currentOwner(
+  req: IncomingMessage,
+  res: ServerResponse,
+  { create = false, secure = false } = {},
+) {
   const prefix = cookieName + '=';
   const cookie = req.headers.cookie?.split(';').map((part) => part.trim())
     .find((part) => part.startsWith(prefix))?.slice(prefix.length);

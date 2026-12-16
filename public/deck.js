@@ -1,8 +1,11 @@
-import { api, displayTime, el, postJson, seconds, showError } from './client.js';
+import {
+  createLink, deleteDeck, displayTime, el, find, getDeck, getReport,
+  listLinks, revokeLink, seconds, showError,
+} from './client.js';
 
+/** @param {HTMLElement} root @param {string} id */
 export async function renderDeck(root, id) {
-  const endpoint = '/decks/' + id;
-  const deck = await api(endpoint);
+  const deck = await getDeck(id);
   root.innerHTML = `
     <a href="/" class="back-link">← Deck library</a>
     <div class="detail-heading">
@@ -44,19 +47,22 @@ export async function renderDeck(root, id) {
         </table></div>
       </div>
     </section>`;
-  root.querySelector('h1').textContent = deck.title;
-  root.querySelector('#deck-meta').textContent = deck.pages + (deck.pages === 1 ? ' slide' : ' slides');
+  find(root, 'h1', 'h1').textContent = deck.title;
+  find(root, '#deck-meta', 'p').textContent = deck.pages + (deck.pages === 1 ? ' slide' : ' slides');
   document.title = deck.title + ' | PitchMorgue';
 
-  const form = root.querySelector('#link-form');
-  const shareList = root.querySelector('#share-links');
-  const status = root.querySelector('#link-message');
-  const error = root.querySelector('#detail-error');
-  const reportError = root.querySelector('#report-error');
-  const refresh = root.querySelector('#refresh-report');
+  const form = find(root, '#link-form', 'form');
+  const label = find(form, '#link-label', 'input');
+  const create = find(form, 'button', 'button');
+  const shareList = find(root, '#share-links', 'div');
+  const status = find(root, '#link-message', 'p');
+  const error = find(root, '#detail-error', 'p');
+  const reportError = find(root, '#report-error', 'p');
+  const refresh = find(root, '#refresh-report', 'button');
+  const remove = find(root, '#delete-deck', 'button');
 
   async function loadLinks() {
-    const { links } = await api(endpoint + '/links');
+    const { links } = await listLinks(id);
     shareList.replaceChildren();
     if (!links.length) shareList.append(el('p', 'muted link-empty', 'Create a link to share this deck.'));
     for (const link of links) {
@@ -94,7 +100,7 @@ export async function renderDeck(root, id) {
         revoke.addEventListener('click', async () => {
           if (!confirm('Revoke this share link? Anyone using it will lose access.')) return;
           await runAction(revoke, async () => {
-            await api(endpoint + '/links/' + link.token, { method: 'DELETE' });
+            await revokeLink(id, link.token);
             await loadLinks();
           });
         });
@@ -105,6 +111,7 @@ export async function renderDeck(root, id) {
     }
   }
 
+  /** @param {HTMLButtonElement} button @param {() => Promise<void>} action */
   async function runAction(button, action) {
     button.disabled = true;
     error.hidden = true;
@@ -122,18 +129,18 @@ export async function renderDeck(root, id) {
     refresh.disabled = true;
     reportError.hidden = true;
     try {
-      const { summary, slides, sessions } = await api(endpoint + '/report');
-      const figures = [
+      const { summary, slides, sessions } = await getReport(id);
+      const figures = /** @type {const} */ ([
         ['Opens', summary.opens], ['Readers', summary.readers], ['Reopens', summary.reopens],
         ['Average depth', summary.averageDepth + '%'], ['Reached last slide', summary.completed],
-      ];
-      root.querySelector('#metrics').replaceChildren(...figures.map(([label, value]) => {
+      ]);
+      find(root, '#metrics', 'div').replaceChildren(...figures.map(([label, value]) => {
         const tile = el('div', 'surface metric');
         tile.append(el('span', 'muted', label), el('strong', '', String(value)));
         return tile;
       }));
       const max = Math.max(1, ...slides.map((slide) => slide.averageMs));
-      root.querySelector('#slides').replaceChildren(...slides.map((slide) => {
+      find(root, '#slides', 'tbody').replaceChildren(...slides.map((slide) => {
         const row = document.createElement('tr');
         const heading = el('th', '', String(slide.page));
         heading.scope = 'row';
@@ -146,9 +153,9 @@ export async function renderDeck(root, id) {
         row.append(heading, time, el('td', '', String(slide.reached)), el('td', '', String(slide.endedHere)));
         return row;
       }));
-      root.querySelector('#no-sessions').hidden = sessions.length > 0;
-      root.querySelector('#sessions-wrap').hidden = sessions.length === 0;
-      root.querySelector('#sessions').replaceChildren(...sessions.map((entry) => {
+      find(root, '#no-sessions', 'p').hidden = sessions.length > 0;
+      find(root, '#sessions-wrap', 'div').hidden = sessions.length === 0;
+      find(root, '#sessions', 'tbody').replaceChildren(...sessions.map((entry) => {
         const row = document.createElement('tr');
         const values = [
           displayTime.format(entry.startedAt), entry.label, entry.furthest || '—',
@@ -166,18 +173,17 @@ export async function renderDeck(root, id) {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const button = form.querySelector('button');
-    if (button.disabled) return;
-    void runAction(button, async () => {
-      await api(endpoint + '/links', postJson({ label: form.elements.label.value }));
+    if (create.disabled) return;
+    void runAction(create, async () => {
+      await createLink(id, label.value);
       form.reset();
       await loadLinks();
     });
   });
-  root.querySelector('#delete-deck').addEventListener('click', (event) => {
+  remove.addEventListener('click', () => {
     if (!confirm('Delete this deck, its share links, and all reading activity?')) return;
-    void runAction(event.currentTarget, async () => {
-      await api(endpoint, { method: 'DELETE' });
+    void runAction(remove, async () => {
+      await deleteDeck(id);
       location.assign('/');
     });
   });

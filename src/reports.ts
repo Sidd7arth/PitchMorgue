@@ -1,28 +1,34 @@
-import { currentOwner } from './owner.js';
-import { ownedDeck } from './decks.js';
-import { json, missing } from './http.js';
+import { currentOwner } from './owner.ts';
+import { ownedDeck } from './decks.ts';
+import { json, missing } from './http.ts';
+import { readRow } from './store.ts';
+import type { DeckReport } from './contracts.ts';
+import type { RouteContext } from './http.ts';
 
-export function reportRoute({ req, res, db, path }) {
-  if (req.method !== 'GET' || path.length !== 3) throw missing();
+export function reportRoute({ req, res, db, path }: RouteContext) {
   const [, id] = path;
+  if (req.method !== 'GET' || path.length !== 3 || !id) throw missing();
   const deck = ownedDeck(db, currentOwner(req, res), id);
-  const summary = db.prepare(`
+  const summaryRow = db.prepare(`
     SELECT COUNT(*) AS opens, COUNT(DISTINCT r.visitor) AS readers,
       COUNT(*) - COUNT(DISTINCT r.visitor) AS reopens,
       COALESCE(ROUND(AVG(r.depth)), 0) AS averageDepth,
       COALESCE(SUM(r.furthest = ?), 0) AS completed
     FROM readings r JOIN links l ON l.token = r.token WHERE l.deck_id = ?
   `).get(deck.pages, id);
+  const summary = readRow(summaryRow, {
+    opens: 'number', readers: 'number', reopens: 'number', averageDepth: 'number', completed: 'number',
+  });
   const attention = db.prepare(`
     SELECT a.page, ROUND(AVG(a.milliseconds)) AS averageMs
     FROM attention a JOIN readings r ON r.id = a.reading_id
     JOIN links l ON l.token = r.token WHERE l.deck_id = ? GROUP BY a.page
-  `).all(id);
+  `).all(id).map((row) => readRow(row, { page: 'number', averageMs: 'number' }));
   const dropOffs = db.prepare(`
     SELECT r.furthest AS page, COUNT(*) AS count
     FROM readings r JOIN links l ON l.token = r.token
     WHERE l.deck_id = ? AND r.furthest > 0 GROUP BY r.furthest
-  `).all(id);
+  `).all(id).map((row) => readRow(row, { page: 'number', count: 'number' }));
   const sessions = db.prepare(`
     SELECT r.started_at AS startedAt, l.label, r.furthest, r.depth,
       EXISTS (SELECT 1 FROM readings earlier
@@ -32,7 +38,9 @@ export function reportRoute({ req, res, db, path }) {
       COALESCE((SELECT SUM(a.milliseconds) FROM attention a WHERE a.reading_id = r.id), 0) AS activeMs
     FROM readings r JOIN links l ON l.token = r.token
     WHERE l.deck_id = ? ORDER BY r.started_at DESC, r.rowid DESC LIMIT 100
-  `).all(id);
+  `).all(id).map((row) => readRow(row, {
+    startedAt: 'number', label: 'text', furthest: 'number', depth: 'number', reopened: 'flag', activeMs: 'number',
+  }));
 
   const averageTimes = new Map(attention.map((row) => [row.page, row.averageMs]));
   const exits = new Map(dropOffs.map((row) => [row.page, row.count]));
@@ -43,5 +51,5 @@ export function reportRoute({ req, res, db, path }) {
     reached += endedHere;
     return { page, reached, endedHere, averageMs: averageTimes.get(page) ?? 0 };
   }).reverse();
-  return json(res, { summary, slides, sessions });
+  return json<DeckReport>(res, { summary, slides, sessions });
 }

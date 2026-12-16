@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { PDFDocument } from 'pdf-lib';
-import { createApp } from '../src/app.js';
+import { createApp } from '../src/app.ts';
 
 async function server(dataDir) {
   const app = createApp({ dataDir, secureCookies: false });
