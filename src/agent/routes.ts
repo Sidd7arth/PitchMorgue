@@ -1,6 +1,7 @@
 import { HttpError, json, missing, readJson } from '../http.ts';
 import type { RouteContext } from '../http.ts';
 import { currentOwner, validSecret } from '../owner.ts';
+import { claimDemo } from './demo/claim.ts';
 import { analyze, decide, getInsight, reconsider } from './insights.ts';
 import type { Decision } from './insights.ts';
 
@@ -18,7 +19,11 @@ function parseDecision(body: Record<string, unknown>): Decision {
   throw new HttpError(400, 'Invalid decision fields.');
 }
 
-export async function agentRoute({ req, res, db, path }: RouteContext): Promise<void> {
+export async function agentRoute(context: RouteContext): Promise<void> {
+  const { req, res, db, path } = context;
+  if (req.method === 'POST' && context.url.pathname === '/api/agent/demo/claim') {
+    return claimDemo(context);
+  }
   const [, decks, deckId, sessions, readingId, action] = path;
   if (decks !== 'decks' || sessions !== 'sessions' || !validSecret(deckId) || !validSecret(readingId)) {
     throw missing();
