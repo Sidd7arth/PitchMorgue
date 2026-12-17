@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { AgentApiError, createAgentClient } from '../public/agent-client.js';
 import { createTracePanel } from '../public/agent-panel.js';
+import { createPriorityList } from '../public/agent-priority.js';
 import { displayTime } from '../public/client.js';
 
 async function fixture(name) {
@@ -150,9 +151,8 @@ test('network and invalid server responses fail safely without retries or cross-
   assert.equal(calls.length, 6);
 });
 
-// The panel uses native elements and events. Keep only the DOM surface these
-// tests inspect so the Node suite can exercise the actual renderer and client.
-class PanelElement extends EventTarget {
+// Keep only the DOM surface the Node tests need to exercise the UI and client.
+class TestElement extends EventTarget {
   children = [];
   attributes = new Map();
   textContent = '';
@@ -165,20 +165,24 @@ class PanelElement extends EventTarget {
   setAttribute(name, value) { this.attributes.set(name, value); }
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
-  set innerHTML(value) { throw new Error('Panel content must use textContent'); }
+  set innerHTML(value) { throw new Error('UI content must use textContent'); }
 }
 
 function descendants(node) {
   return [node, ...node.children.flatMap(descendants)];
 }
 
-function panelFixture(t, ...responses) {
+function installTestDocument(t) {
   const previous = globalThis.document;
-  globalThis.document = { createElement: (tag) => new PanelElement(tag) };
+  globalThis.document = { createElement: (tag) => new TestElement(tag) };
   t.after(() => {
     if (previous === undefined) delete globalThis.document;
     else globalThis.document = previous;
   });
+}
+
+function panelFixture(t, ...responses) {
+  installTestDocument(t);
   const { client, calls } = setup(...responses);
   const session = report.sessions.find((entry) => entry.id === readingId);
   const panel = createTracePanel(session, client);
@@ -317,4 +321,67 @@ test('empty and failed reads support safe GET retries and preserve the previous 
   assert.equal(retry.hidden, false);
   assert.ok(texts().includes(original.trace.diagnosis.rationale));
   assert.deepEqual(calls, Array.from({ length: 4 }, () => ({ path: sessionPath, method: 'GET' })));
+});
+
+test('priorities preserve report order, show measured reasons and review by ID without inference', async (t) => {
+  installTestDocument(t);
+  const fetch = t.mock.method(globalThis, 'fetch', () => assert.fail('Unexpected network request'));
+  const { client, calls } = setup(report);
+  const data = await client.getReport();
+  const reviewed = [];
+  const section = createPriorityList(data, (id) => reviewed.push(id));
+  assert.deepEqual(data, report);
+  assert.deepEqual(reviewed, []);
+  const nodes = descendants(section);
+  assert.equal(nodes.find((node) => node.tag === 'h2').textContent, 'Who to review first');
+  assert.ok(nodes.some((node) => node.textContent.includes('Activity cannot predict investment.')));
+  const rows = nodes.find((node) => node.tag === 'ol').children;
+  assert.deepEqual(rows.map((row) => descendants(row).map((node) => node.textContent).filter(Boolean)), [
+    ['Partner', displayTime.format(report.sessions[0].startedAt), 'Return visit', 'Review return visit', 'Review'],
+    ['Seed VC', displayTime.format(report.sessions[3].startedAt), '219 s active', 'Consider following up', 'Review'],
+    ['Angel', displayTime.format(report.sessions[2].startedAt), 'Reached slide 4', 'Review slide 4 for clarity', 'Review'],
+  ]);
+  for (const button of nodes.filter((node) => node.tag === 'button')) {
+    assert.equal(button.type, 'button');
+    button.dispatchEvent(new Event('click'));
+  }
+  assert.deepEqual(reviewed, report.priorities.map((priority) => priority.readingId));
+  assert.deepEqual(calls, [{ path: `/api/decks/${deckId}/report`, method: 'GET' }]);
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('duplicate link labels remain distinct even with identical timestamps and markup in the label', (t) => {
+  installTestDocument(t);
+  const label = '<img src=x onerror=alert(1)>';
+  const sessions = report.sessions.slice(0, 2).map((session) => ({
+    ...session, label, startedAt: report.sessions[0].startedAt, furthest: 10,
+  }));
+  const priorities = [
+    { readingId: sessions[0].id, reason: 'return' },
+    { readingId: sessions[1].id, reason: 'other' },
+  ];
+  const reviewed = [];
+  const nodes = descendants(createPriorityList({ sessions, priorities }, (id) => reviewed.push(id)));
+  assert.deepEqual(nodes.filter((node) => node.tag === 'strong').map((node) => node.textContent), [label, label]);
+  assert.ok(nodes.some((node) => node.textContent === '5 s active'));
+  assert.ok(nodes.some((node) => node.textContent === 'Review session'));
+  const [first, second] = nodes.filter((node) => node.tag === 'button');
+  assert.notEqual(first.attributes.get('aria-label'), second.attributes.get('aria-label'));
+  second.dispatchEvent(new Event('click'));
+  first.dispatchEvent(new Event('click'));
+  assert.deepEqual(reviewed, [sessions[1].id, sessions[0].id]);
+});
+
+test('empty priorities omit the section and stale IDs never select a substitute reading', (t) => {
+  installTestDocument(t);
+  const { sessions, priorities } = report;
+  assert.equal(createPriorityList({ sessions, priorities: [] }, assert.fail), null);
+  const remaining = sessions.slice(1);
+  assert.equal(createPriorityList({ sessions: remaining, priorities: [priorities[0]] }, assert.fail), null);
+  const reviewed = [];
+  const section = createPriorityList({ sessions: remaining, priorities }, (id) => reviewed.push(id));
+  for (const button of descendants(section).filter((node) => node.tag === 'button')) {
+    button.dispatchEvent(new Event('click'));
+  }
+  assert.deepEqual(reviewed, [sessions[3].id, sessions[2].id]);
 });

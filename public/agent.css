@@ -110,3 +110,30 @@
   .agent-excerpts { grid-template-columns: 1fr; gap: .25rem; }
   .agent-excerpts dt { margin-top: .45rem; }
 }
+
+.agent-priorities { container: priorities / inline-size; }
+.agent-priorities ol { margin: 1rem 0 0; padding-left: 1.5rem; }
+.agent-priorities li::marker { color: var(--green); font-weight: 700; }
+.agent-priorities li + li { border-top: 1px solid var(--line); }
+.agent-priority-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem 1rem;
+  padding: .9rem 0 .9rem .5rem;
+  overflow-wrap: anywhere;
+}
+.agent-priorities li:last-child .agent-priority-row { padding-bottom: 0; }
+.agent-priority-fact {
+  display: inline-block;
+  padding: .1rem .45rem;
+  border-radius: 5px;
+  color: var(--green);
+  background: var(--mint);
+  font-size: .82rem;
+  font-weight: 650;
+}
+.agent-priority-fact + p { margin-top: .25rem; font-size: .9rem; }
+@container priorities (max-width: 36rem) {
+  .agent-priority-row { grid-template-columns: 1fr; justify-items: start; }
+}
