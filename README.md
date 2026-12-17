@@ -70,18 +70,7 @@ flowchart TD
 
 Every private operation checks ownership. The ranking takes the newest visit per link in the report, skips revoked links, decided visits and visits without usable activity, then orders returns, sustained visits (at least 90 seconds), early stops and other visits. Longer active time breaks ties, followed by recency. **Review** opens the matching reading. Only **Analyze** and **Reconsider** request inference.
 
-## AI Disclosure Statement
 
-| Tool and provider | Role and access | Calls per run |
-| --- | --- | --- |
-| Groq Free · OpenAI `openai/gpt-oss-120b` | Live model for planning, diagnosis, drafting and optional revision | Two per fresh analysis, one more for a revision |
-| Gemini free tier or local open-weight Ollama | Optional alternatives through the same server adapter. Neither was used for the reported live browser run. | Same budget if selected |
-| Local application code, SQLite and PDF.js | Ranking, text lookup, verification, caching, decisions and copying | Zero model calls |
-| OpenAI Codex | Development assistance with code, tests, documentation and rehearsal. The submission documentation session used a GPT-6-based agent. Earlier model versions and the development account plan are unverified. | Zero at application runtime |
-
-The [recorded walkthrough](docs/agent/DEMO.md#recorded-walkthrough) used **seven calls and 8,342 reported tokens** for three analyses and one revision. The earlier browser rehearsal used seven calls and 8,032 tokens. Both ran without fallback. Opening, editing and refreshing used zero calls. Identical Analyze inputs reuse a stored result keyed by visit, telemetry including ask page, recipient details, slide hashes, provider order and model. An identical saved revision also costs zero. Each insight allows one saved revision.
-
-A timeout (30 seconds per attempt), HTTP 429 or 5xx can advance to the next configured provider in `LLM_FALLBACK`. Each must support the same model ID and may receive the same data. Budget one attempt per distinct provider per stage. A failed or invalid PLAN falls back to a local selection using dwell, drop-off and ask. Invalid ACT output fails without automatic repair. A manual retry can incur new calls.
 
 ## Human Judgment
 
@@ -101,4 +90,5 @@ The manual task is to interpret the visit, write an email, suggest a slide chang
 ## Credits and reuse
 
 Sidd7arth built the frontend and demo. SanjaySagarReddy built the backend and AI workflow. The team extended its own PDF sharing and analytics application.
+
 [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) handles PDF structure and the generated demo. [Mozilla PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0) extracts text. Development uses [TypeScript](https://github.com/microsoft/TypeScript) (Apache-2.0) and [Node type definitions](https://github.com/DefinitelyTyped/DefinitelyTyped) (MIT). See the [locked versions](package-lock.json).
