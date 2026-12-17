@@ -1,7 +1,8 @@
-# PitchMorgue at ef0b552 · 16 Dec 2026
+# PitchMorgue · baseline ef0b552 · 16 Dec 2026
 
 ## Runtime and storage
-- `package.json:1-22`, `package-lock.json:4-19,290-298,306-343` (v3) pin pdf-lib 1.17.1, pdfjs-dist 5.7.284, TypeScript 5.9.3 and @types/node 22.20.8. No web framework, ORM, bundler or next.config. Node >=22.13.0 ESM, native HTTP and fetch. Local Node 22.13.1, npm 10.9.2.
+- Runtime update from [PR #15](https://github.com/Sidd7arth/PitchMorgue/pull/15) · [package.json](../../package.json) and [package-lock.json](../../package-lock.json) pin pdf-lib 1.17.1, pdfjs-dist 6.2.108, TypeScript 5.9.3 and @types/node 22.20.8. PDF.js 6.2.108 contains the fix for [GHSA-hq66-cqwq-w95j](https://github.com/advisories/GHSA-hq66-cqwq-w95j).
+- Node.js ESM with native HTTP and fetch. The project requires `>=22.13.0`. PDF.js declares `>=22.13.0 || >=24`, which accepts the same versions under npm semver, including Node 23. Prefer a maintained LTS release. No web framework, ORM, bundler or next.config.
 - `tsconfig.json:1-16` strict ES2023 NodeNext, erasable TS, explicit .ts imports, no emit. `public/tsconfig.json:1-19` strict checked JS, JSDoc imports, top-level *.js only. `src/app.ts:16-24,56-80` serves flat /assets/[a-z-]+.js or .css, selected /pdfjs/ assets and same-origin CSP. Keep server modules outside public.
 - `server.ts:5-17` → `src/app.ts:70-98` opens once before listen, closes with server. `src/config.ts:3-24` defaults 127.0.0.1:3000 and PITCHMORGUE_DATA_DIR=data. `src/store.ts:28-80` creates directory and pitchmorgue.sqlite via node:sqlite DatabaseSync at boot, WAL, 5s busy timeout, foreign keys on. No lazy schema or migrations.
 - All DDL verbatim from `src/store.ts:37-73`

@@ -17,3 +17,4 @@ One checkbox per fresh session. Paths are repo-relative. Every task also owns do
 - [x] **A7 · integration** (45 min, S3). Files `test/agent-routes.test.js` plus lane records. Done when fresh main passes npm test, real free Analyze, revision and cached repeat, wrong deck/owner rejection, restart lock and deletion cascade. Record evidence for S4. Route failures back to owning task.
 - [x] **A8 · second provider rehearsal** (20 min, A6, cuttable). Cut on Dec 17. No Gemini key was configured and Ollama listed no installed models. Groq remains the only provider tested live.
 - [x] **Approved maintenance · PDF.js** Updated both npm manifests to pdfjs-dist 6.2.108. Verified clean installation, server extraction and browser rendering. See STATE for the advisory and results.
+- [x] **PR #15 review follow-up · PR #17** Corrected PDF.js guidance in README and AGENT_MAP. Confirmed npm semver equivalence and tested a strict Node 23 installation before retaining the engine range.

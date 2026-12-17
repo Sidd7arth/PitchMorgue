@@ -11,9 +11,7 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A7 are complete. S1 merged
 - A2p | Owner reports return up to three priorities from the latest 100 sessions. Fixture order is Partner (return), Seed VC (sustained), Angel (early_stop). No new dependencies.
 - S1 | Schema and revision types, recipient metadata, report session IDs and ranked priorities | A1 6ebab39, A2 9fae045, A2p 82abbc3 | Both typechecks and 12 tests passed, including legacy DB reopen, fixture compatibility, owner isolation, ranking ties, privacy and zero model calls.
 - A3 | Upload extracts page text from a copy using PDF.js, storing all pages atomically. Both typechecks and 16 tests passed including unchanged PDF bytes, blank pages, rollback, legacy backfill, owner isolation, sparse dwell, return visits, skipped asks and drop-off. Zero new dependencies.
-
 - A4 | Server-only native fetch adapter for Gemini, Groq and local Ollama. Both typechecks and 23 tests passed, including seven provider tests using stubbed fetch and a local HTTP server. No new dependencies. [Google pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite) lists free input and output for gemini-3.5-flash-lite as of Dec 17. No live inference verified.
-
 - A5 | Implemented PLAN, deterministic fallback, selected excerpts, strict ACT and quote checks. Both typechecks and all 30 tests passed, including seven pipeline tests using injected responses. No live calls or new dependencies.
 - A6r | Owner-only POST /reconsider accepts 1–500 trimmed characters. One revised ACT uses the saved observations and original diagnosis. GET and cached Analyze retain both traces. Identical notes share work and a stored result. Conflicting notes return 409. A decision on any snapshot locks the reading. No new dependencies.
 - A6 | Confirmed B2 claimDemo export and S2 evidence on main at d75b3b7. Mounted exact POST /api/agent/demo/claim before the owner routes. Verified development flags, method, path, body, query, owner assignment and one-time use. No new dependencies.
@@ -46,8 +44,11 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A7 are complete. S1 merged
 - Sanjay approved updating pdfjs-dist 5.7.284 to 6.2.108 for [GHSA-hq66-cqwq-w95j](https://github.com/advisories/GHSA-hq66-cqwq-w95j). The lockfile resolves optional @napi-rs/canvas to 1.2.1. No new direct dependencies.
 - Node 22.13.1 passed both typechecks and 106 tests including upload, extraction, blank pages and unchanged bytes. Repeated with npm ci in a fresh temporary export using the patched manifests. Browser loaded the ten-page Northstar Pantry PDF, navigated to slides 4, 7 and 10 and displayed text and artwork with no console errors or warnings.
 
+- PR #15 merged at 39514b7. Synced main 1f29c75. PR #17 updates the README warning with Sanjay's approval and the runtime section of AGENT_MAP to match the 6.2.108 lockfile. No runtime or dependency change.
+- npm semver confirmed both engine ranges accept Node 23. An isolated export passed npm ci --engine-strict on Node 23.11.1. Both typechecks and all 106 tests passed on Node 22.13.1 and 23.11.1.
+
 ## Next exact step
-Merge the maintenance change via PR. Run npm ci after pulling and restart existing server processes. Lane B should update the README warning about 5.7.284 after merge. Continue to use the fictional demo on loopback for judging.
+Review and merge the documentation correction in PR #17. Use the generated PDF on loopback for evaluation.
 
 ## Known issues/blockers
 Large-deck upload latency remains unmeasured. Verified quotes only confirm text presence. Groq sometimes overstates a snapshot as a permanent exit or treats reaching the ask slide as confirming a request. Require founder review. The abbreviation check can reject valid shorthand absent from the excerpt and cannot verify every claim. Lane B should align edited-draft warnings with the server checks for “I noticed” and “held attention” variants.
