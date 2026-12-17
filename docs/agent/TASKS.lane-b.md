@@ -18,7 +18,8 @@ One checkbox per fresh session. Paths are repo-relative. Every task also owns do
 
 Use the [official requirements](https://ai-agents-founders-hetic-26.devpost.com/) and [rules §2](https://ai-agents-founders-hetic-26.devpost.com/rules). Submit before Dec 18, 17:00 Paris / 21:30 IST despite the later page banner.
 
-- [ ] English Devpost page, public repository with install steps and a no-cost test environment. Verify a clean checkout with fictional data on the other machine. Never publish credentials.
+- [x] Public repository, install steps and no-cost test environment. Second-machine fictional setup confirmed in [Lane A's integration review](STATE.lane-a.md#integration-review--dec-17-2026).
+- [ ] Complete the English Devpost entry, verify judge access to the links and confirm submission. Never publish credentials.
 - [ ] YouTube or Vimeo video ≤3 minutes showing a complete run, evidence review and a founder decision. Show why the founder edits or rejects a suggestion.
 - [x] Architecture diagram in README covering owner checks, SQLite, PLAN, slide lookup, ACT, verification and human review.
 - [x] AI Disclosure Statement covering each tool, model, provider, role, plan and estimated calls or tokens per run. Ranking costs zero calls, normal analysis two, optional revision one more before retries. Include Codex development assistance separately from runtime inference. Report cache hits and retry behavior accurately.
@@ -28,4 +29,12 @@ Use the [official requirements](https://ai-agents-founders-hetic-26.devpost.com/
 
 S4 confirmed at 2158361 after PRs #12 and #13. A public clean clone on Sidd7arth's machine passed install, both typechecks, 106 tests, seed, claim, ranking and restart. The [README](../../README.md) and [demo guide](DEMO.md) cover setup, the recorded decision and disclosure. Sidd7arth confirmed reference-only provenance and no matched timings. The timing fields are explicitly unmeasured. Codex model and plan details across sessions remain unverified.
 
-A 2:03 captioned MP4 was checked locally outside Git. The two open items above still need second-machine confirmation, a public video link and the English Devpost submission. Collect matched timing evidence before claiming savings. Lane A should review the PDF.js advisory linked in the README before untrusted uploads.
+A 2:03 captioned MP4 was checked locally outside Git. Publication and the English Devpost submission remain unverified.
+
+### Final audit · Dec 17, 2026
+
+B9 merged in PR #16 at 876549c. PR #15 contains the PDF.js patch. A clean public clone passed the fictional demo checks after the merge.
+
+- [ ] Record matched manual and assisted times through review using the [timing protocol](DEMO.md#time-saved-report). The current report has zero pairs. Do not substitute request latency or the recording length.
+- [ ] Confirm development tools and plans, including Copilot's assistance on the branch merge. Preserve the AI Disclosure Statement and its link from DEMO.md.
+- [ ] Coordinate the stale PDF.js references with [PR #17](https://github.com/Sidd7arth/PitchMorgue/pull/17). Lane B owns the README and Lane A owns the agent map.
