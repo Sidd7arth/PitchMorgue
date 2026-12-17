@@ -5,6 +5,7 @@ import { AgentApiError, createAgentClient } from '../public/agent-client.js';
 import { createTracePanel } from '../public/agent-panel.js';
 import { createPriorityList } from '../public/agent-priority.js';
 import { displayTime } from '../public/client.js';
+import { createDeckRow, fileError } from '../public/library.js';
 
 async function fixture(name) {
   const url = new URL('../docs/agent/fixtures/' + name + '.sample.json', import.meta.url);
@@ -187,6 +188,30 @@ function installTestDocument(t) {
     else globalThis.document = previous;
   });
 }
+
+test('library rows preserve distinct links and render owner titles and counts as text', (t) => {
+  installTestDocument(t);
+  const deck = { id: deckId, title: '<img src=x onerror=alert(1)>', pages: 1, opens: 0, createdAt: 0 };
+  const row = createDeckRow(deck);
+  const another = createDeckRow({ ...deck, id: 'another', pages: 10, opens: 1 });
+  assert.equal(row.tag, 'a');
+  assert.equal(row.href, '/decks/' + deckId);
+  assert.equal(another.href, '/decks/another');
+  assert.equal(descendants(row).find((item) => item.tag === 'strong').textContent, deck.title);
+  assert.equal(descendants(row).some((item) => item.tag === 'img'), false);
+  assert.match(descendants(row).find((item) => item.tag === 'small').textContent, /^1 slide · 0 opens · /);
+  assert.match(descendants(another).find((item) => item.tag === 'small').textContent, /^10 slides · 1 open · /);
+});
+
+test('library accepts PDF extensions or MIME type and enforces the inclusive upload byte limit', () => {
+  assert.equal(fileError(new File(['pdf'], 'deck.PDF')), '');
+  assert.equal(fileError(new File(['pdf'], 'deck', { type: 'application/pdf' })), '');
+  const limit = 30 * 1024 * 1024;
+  assert.equal(fileError({ name: 'pitch.pdf', size: limit }), '');
+  assert.match(fileError({ name: 'pitch.pdf', size: limit + 1 }), /30 MB/);
+  assert.match(fileError(new File([], 'empty.pdf')), /empty/);
+  assert.match(fileError(new File(['text'], 'deck.pdf.txt', { type: 'text/plain' })), /Choose a PDF/);
+});
 
 function panelFixture(t, ...responses) {
   installTestDocument(t);

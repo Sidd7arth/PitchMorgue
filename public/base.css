@@ -59,3 +59,58 @@ h2 { font-size: 1.85rem; letter-spacing: -.045em; }
 .nav-link { color: var(--mint); font-size: .88rem; text-decoration: none; }
 .nav-link:hover { text-decoration: underline; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Owner workspace. Keep the shared reader's dark toolbar independent. */
+.founder {
+  --paper: #f6f4eb;
+  --surface: #fffef9;
+  --ink: #153b30;
+  --muted: #55695e;
+  --green: #145740;
+  --mint: #e1f0df;
+  --line: #d9ded3;
+  --warning: #884413;
+  --warning-bg: #ffead4;
+  --gutter: clamp(1rem, 4vw, 2.25rem);
+  --frame: 1280px;
+  --shadow: 0 4px 20px #10291f07;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+}
+.founder .surface { border-radius: 16px; box-shadow: var(--shadow); }
+.founder .icon {
+  width: 1.25rem; height: 1.25rem; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.founder .button, .founder .field { border-radius: 10px; min-height: 44px; }
+.founder .field::placeholder { color: #65776e; }
+.founder .site-header {
+  margin-inline: auto; max-width: calc(var(--frame) - 2 * var(--gutter));
+  width: calc(100% - 2 * var(--gutter)); background: transparent; color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.founder .site-header-inner { padding: 0; max-width: none; min-height: 84px; gap: 1.5rem; }
+.founder .brand { font: 700 1.25rem/1.2 "Segoe UI", system-ui, sans-serif; letter-spacing: -.035em; gap: .625rem; }
+.founder .nav-link { color: var(--muted); font-weight: 500; display: inline-flex; align-items: center; min-height: 44px; }
+.founder .nav-link::before { content: "/"; margin-right: .875rem; color: var(--ink); }
+.founder .demo-guide { font-size: .875rem; padding: .5rem .875rem; }
+.founder .demo-guide .icon { width: 1rem; height: 1rem; }
+.privacy { margin-left: auto; color: var(--muted); font-size: .875rem; gap: .5rem; }
+.privacy .icon { width: 1.125rem; height: 1.125rem; }
+.skip-link { position: absolute; left: 1rem; top: -6rem; background: var(--surface); padding: .75rem; }
+.skip-link:focus { top: 1rem; z-index: 1; }
+.founder main:focus { outline: none; }
+@media (max-width: 740px) {
+  .founder .site-header-inner { gap: .5rem; min-height: 64px; }
+  .founder .brand { font-size: 1.125rem; gap: .5rem; }
+  .founder .demo-guide { padding-inline: .625rem; gap: .25rem; }
+  .founder .brand svg { width: 32px; height: 32px; }
+  .privacy, .founder nav { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .founder :is(.button, .nav-link, .field, .drop-zone, .deck-row) {
+    transition: background-color .16s, border-color .16s, color .16s;
+  }
+}

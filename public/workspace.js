@@ -8,6 +8,7 @@ try {
     const { renderDeck } = await import('./deck.js');
     await renderDeck(main, id);
   } else {
+    find(document, '#library-link', 'a').setAttribute('aria-current', 'page');
     const { renderLibrary } = await import('./library.js');
     await renderLibrary(main);
   }
