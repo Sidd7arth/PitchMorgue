@@ -1,7 +1,7 @@
 # Lane B · Product surface
 
 ## Current status
-Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified. B8 merged in PR #14 at 8b67ded. B9 completed on Lane B from e3e1ab9.
+Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified. B8 merged in PR #14 at 8b67ded. B9 ec3a88f merged in PR #16 at 876549c. Implementation complete. Submission pending.
 
 ## Completed tasks
 - S0 | Frozen v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | Confirmed 10363fc is an ancestor of origin/main. Compared all three fixtures with the contract.
@@ -45,11 +45,12 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 - public/agent.css | Container queries up to 23rem adjust priority and review spacing. At a 320 px viewport the draft width increased from 186 to 206 px. The ask label and three-digit field fit on one line. Wrapped buttons fill their row.
 - Verified both typechecks and 106 tests. Headless Chrome with an isolated seed and injected replies showed no horizontal overflow in the agent UI at 23 widths from 320 to 1250 px. Keyboard approval, manual copy fallback, locked reload and rejection passed. The 1024 px editor screenshot matched the baseline exactly. No live calls or new dependencies.
 
-## Next exact step
-Review and merge the B9 spacing changes. Before submitting, verify the clean fictional run on the other machine, collect matched timing evidence, confirm any missing disclosure details, upload the approved local video and complete the English Devpost page. See TASKS.lane-b.md for the checklist and deadline.
+## Submission audit · Dec 17, 2026
+- Public main 876549c includes PRs #15 and #16. Node 22.16.0, npm ci, both typechecks, 106 tests and npm audit passed with pdfjs-dist 6.2.108. Anonymous clean clone passed all 14 demo tests, claim, ranking and restart. All 21 local documentation links checked on main resolved. Lane A recorded second-machine verification.
+- Next, time the matched review in DEMO.md, verify development disclosures including Copilot's merge assistance, publish the 2:03 walkthrough and complete the English Devpost entry. See TASKS.lane-b.md.
 
 ## Known issues/blockers
-- Lane A dependency review needed. npm audit flagged pdfjs-dist 5.7.284 (GHSA-hq66-cqwq-w95j, high). Use only the trusted generated PDF on loopback until addressed. No dependency changes in Lane B.
+- README and Lane A's AGENT_MAP still cite 5.7.284. Coordinate with draft PR #17. npm semver confirmed the root and PDF.js engine ranges both accept Node 23. No Node 23 runtime test performed.
 - B5 warning mismatch remains. The browser allowed “I noticed” and “held your attention” variants. The server rejected both with 422 before copying.
 
 ## How to run/test
