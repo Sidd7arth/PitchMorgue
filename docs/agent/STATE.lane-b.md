@@ -32,11 +32,14 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 - Chrome used isolated Northstar Pantry seeds, real HTTP claim and SQLite, and injected provider replies. Partner, Seed VC and Angel in order with ask 10. Three PLAN, three ACT and one revised ACT. Identical repeats added no calls. Verified 1, 1, 2 and 2 quotes respectively including Angel revision. No automatic analysis or reconsideration.
 - Founder challenge, separate drafts, explicit version choice and renewed topic check passed. Headless Chrome pasted the saved edited revision exactly. Simulated clipboard denial selected the full read-only email and Copy again worked. Reject copied nothing. Partner remained ranked. Locked reload and restart, repeat claim 404, foreign owner 404 and competing decision 409 passed.
 
+- S4 | Lane B live browser rehearsal | e238a59 on ca4f481 | Headless Chrome, fresh B3 seed, real HTTP claim, Groq openai/gpt-oss-120b with no fallback or model mocks. All seven calls succeeded with 8,032 reported tokens. Partner, Seed VC, Angel and the Angel revision had 2, 2, 1 and 1 verified quotes. All Analyze repeats and the identical revision were cached. No automatic inference.
+- Live checks | Approved the edited Angel revision, verified exact native paste and selected manual fallback on simulated denial, rejected Seed VC without copy and retained both locks on reload and restart. Repeat claim and foreign owner returned 404, duplicate decision 409. See DEMO.md for measurements and unsupported inferences about the timing of Mira's question and her intent.
+
 ## In progress
-The additional B7 browser run with a live provider awaits local configuration. See HANDOFF.lane-b.md. The combined checks above used injected replies. No live B7 result is claimed.
+None.
 
 ## Next exact step
-Resume only the additional B7 live run when the free provider is ready. Verify B7 merge and both S4 producer entries on fresh origin/main before marking S4 ready. B8 has not started.
+Verify B7 merge and both S4 producer entries on fresh origin/main before marking S4 ready. B8 has not started.
 
 ## Known issues/blockers
 S4 remains pending until the B7 PR merges. Returned a warning mismatch to B5. The browser allowed “I noticed” and “held your attention” variants. The server rejected both with 422 before any copying. No B5 or Lane A files changed.
@@ -46,4 +49,4 @@ Node 22.16.0 verified. On fresh checkouts use `npm ci`. Run `npm test` for both 
 From the repository root run `node --env-file=.env --experimental-strip-types scripts/agent/seed.ts`. Use the same isolated directory for the server. Claim the outstanding demo before seeding again. Use ask page 10.
 
 ## Env setup state
-Use docs/agent/DEMO.md for the isolated development setup. Keep keys server-side and disable AGENT_DEMO after claiming. The repeatable test uses temporary stores and simulated provider responses. No persistent environment changes.
+Use docs/agent/DEMO.md for the isolated development setup. Keep keys server-side and disable AGENT_DEMO after claiming. The repeatable test uses temporary stores and simulated provider responses. Local Groq settings are in the ignored .env. The browser rehearsal used process-only demo flags and a temporary data directory.

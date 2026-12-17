@@ -72,3 +72,20 @@ S3 was confirmed on merged main `ca4f481`. The [Lane A record](STATE.lane-a.md) 
 - **Chrome with test replies** — Partner, Seed VC and Angel ran in order with ask 10. Three PLAN, three ACT and one revised ACT requests reached the test transport. Repeating all analyses and the same revision added zero calls. Verified quote counts were 1, 1, 2 and 2 for the revision. The fixture changed Angel from drop-off to diligence.
 - **Browser safeguards** — edited revised approval pasted exactly as saved in headless Chrome. Simulated clipboard denial on approval and on repeat copy selected the full read-only email. Retry reused the saved text. Reject copied nothing. Reload and server restart retained locks, another owner received 404 and a competing decision received 409.
 - **Returned to B5** — the client allowed the topic check for “I noticed the market sizing question.” and “The idea held your attention.” The server rejected both with 422 and neither copied text. Align the edited-draft warnings with the server rules in the owning task.
+
+### Live Chrome run · Dec 17, 2026
+
+On Lane B at `e238a59`, headless Chrome claimed a new Northstar Pantry seed over HTTP. The server used Groq `openai/gpt-oss-120b` with no fallback or model mocks. All seven provider calls returned 200 and reported 8,032 tokens in total. No extra inference occurred on repeat requests, editing, refresh, reload or restart.
+
+| Ranked visit or action | First request | Cached repeat | Model interpretation | Verified quotes |
+| --- | ---: | ---: | --- | ---: |
+| Partner return | 4,729 ms | 42 ms | High interest | 2 |
+| Seed VC | 2,728 ms | 36 ms | High interest | 2 |
+| Angel | 2,473 ms | 40 ms | Drop-off | 1 |
+| Angel reconsideration | 2,397 ms | Cache hit, untimed | Confused | 1 |
+
+These are single browser measurements from starting the click to receiving response headers. The first analysis includes initial PDF extraction. All three Analyze repeats were browser clicks. An identical Reconsider request through the owner HTTP session returned the saved revision.
+
+The Angel note and edit above were used. Both interpretations cited the same verified slide 4 text. The revision recommended explaining how the 12,000-grocer estimate was derived and citing its source. Its rationale assumed that Mira asked **after** the visit and was confused. The note gives no such timeline and the reading cannot establish her mental state. Keep those assumptions out of the follow-up. The verified badge checks text presence only.
+
+The browser preserved the original edit and required a version choice and renewed topic check. It approved the edited revision, pasted exactly the persisted text and selected it for manual copying when a repeat clipboard write was deliberately denied. Rejecting Seed VC caused no copy. Only Partner remained ranked. Both decisions survived page reload and a server restart. Repeat claim and foreign-owner access returned 404. Another decision on Angel returned 409. Nothing was sent to a recipient.
