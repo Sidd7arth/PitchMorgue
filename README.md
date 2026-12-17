@@ -21,7 +21,7 @@ npm test
 - **Use the dashboard.** Follow the [seed and claim instructions](docs/agent/DEMO.md#prepare-the-run) to open ten fictional slides with four visits. Ranking works without AI. For a live run, configure a free provider as below.
 - **Open an empty library.** Run `npm start` and visit [127.0.0.1:3000](http://127.0.0.1:3000/). The process uses shell variables and defaults to local storage in `data/`. Stop with Ctrl+C before starting the demo server.
 
-> **Use the generated demo PDF only for evaluation.** The locked `pdfjs-dist` 5.7.284 falls in the range flagged by [GHSA-hq66-cqwq-w95j](https://github.com/advisories/GHSA-hq66-cqwq-w95j). Keep the server on loopback and avoid untrusted PDFs until the dependency is updated and retested.
+> **For evaluation, use the generated demo PDF and keep the server on loopback.** The [lockfile](package-lock.json) pins `pdfjs-dist` 6.2.108, which includes the fix for [GHSA-hq66-cqwq-w95j](https://github.com/advisories/GHSA-hq66-cqwq-w95j). If you have an older checkout, pull the update, stop the server, run `npm ci` and restart it.
 
 ### Server configuration
 
