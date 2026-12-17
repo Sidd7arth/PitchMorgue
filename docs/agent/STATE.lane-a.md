@@ -17,13 +17,7 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A7 are complete. S1 merged
 - A6 | Confirmed B2 claimDemo export and S2 evidence on main at d75b3b7. Mounted exact POST /api/agent/demo/claim before the owner routes. Verified development flags, method, path, body, query, owner assignment and one-time use. No new dependencies.
 - S3 | Lane A owner GET, analyze, reconsider, decision and local demo claim | A6 core d580c9a, A6r 1e5427e, demo cf8dffb | Both typechecks and 83 tests passed with simulated inference. An isolated HTTP run with B3's Northstar Pantry seed verified claim and repeat denial, Partner / Seed VC / Angel order, wrong owner and deck denial, empty GET and deletion cascade.
 
-## Live backend rehearsal · Dec 17, 2026
-- Synced origin/main fd14d31 including B5, B5r and B6 via f8f9720. Confirmed Lane B's S3 entry and 43fd5a9 ancestry. Fixes ca5c396 passed both typechecks and 104 tests. No new dependencies.
-- Groq openai/gpt-oss-120b, user-confirmed [Free plan](https://console.groq.com/docs/rate-limits), no fallback or mock. Eight isolated Northstar Pantry runs including diagnostics used 23 provider calls and 30,053 reported tokens. The final two runs each used PLAN, ACT and one revised ACT. No automatic repairs.
-- Angel, ask 10 | Analyze 6,505 ms, Reconsider 2,054 ms, cached 26 / 8 ms. Model estimate changed from drop_off to high_interest. Both quotes verified on page 4. Both drafts passed the scanner. Rejected and confirmed the lock after restarting the HTTP server.
-- Seed VC, ask 10 | Analyze 4,646 ms, Reconsider 1,491 ms, cached 11 / 7 ms. Model estimate changed from confused to high_interest. Both quotes verified on page 6. Both slide fixes were null. Approved the edited revised draft, verified removal from priorities and confirmed the restart lock. No mail sent.
-- Both final runs verified one-time demo claim, ranking, wrong deck and owner denial, immutable observations, cached repeats with zero extra model calls, 409 after decision and isolated deck deletion cascade. These are single-run endpoint timings, not founder time savings.
-- Earlier runs exposed an invalid revision (502, exact offending field unknown), a completed reading with a non-null fix (502), intrusive drafts and invented source or region abbreviations. Updated ACT guidance, validation and cache version v3. Kept strict checks and retry semantics.
+- Pre-integration rehearsal | ca5c396 passed both typechecks and 104 tests. Eight isolated Groq Free runs used 23 calls and 30,053 reported tokens. Prompt v3 addressed unsupported abbreviations, intrusive language and edits on completed visits. Angel and Seed VC passed on the final runs.
 
 ## A7 · combined backend integration · Dec 17, 2026
 - Confirmed both S3 entries on origin/main. PR #11 at ab86c94 includes Lane A 7da2ee2 and PR #10 at fd14d31 with Lane B 43fd5a9. Verified required ancestry and fast-forwarded Lane A. Both typechecks and all 104 tests passed on the unmodified merge with Node 22.13.1.
@@ -49,7 +43,13 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A7 are complete. S1 merged
 ## Submission review · Dec 17, 2026
 - Synced main 01bd7ef. No open GitHub issues or PRs at review. Six successful Actions runs, no reported checks on the merge commit. Both local typechecks and 106 tests passed on Node 22.13.1.
 - B5 follow-up | Sanjay approved the Lane A fix for edited original and revised drafts. Both UI regressions failed before the fix and passed afterward. The panel now matches the server on “noticed” and “held attention” variants. Clean edits require fresh confirmation. Both typechecks and 108 tests passed on Node 22.13.1.
+
+## AI follow-up · Dec 17, 2026
+- Synced PR #20 at 08f2631. Analyze uses cache v4 for fresh pending results. Existing decisions stay locked. No changes to wire format or dependencies. Both typechecks and 112 tests passed on Node 22.13.1.
+- Groq Free openai/gpt-oss-120b, isolated Northstar Pantry, ask 10. Angel moved from market size vs regional chains to offering assumptions behind 12,000 grocers. Slide 4 advice changed from citing a source to adding the calculation method and sources beside the estimate. Seed VC revision offered cost drivers behind the eight-month payback. No edit for the completed visit.
+- Both successful examples verified all four citations, clean drafts, three calls per visit, unchanged observations, cached repeats without inference, rejection, restart lock and deletion cascade. Across tuning and verification, 31 requests and 44,953 reported tokens. Three invalid responses returned 502, including a placeholder source. One rate limit returned 503. Fresh runs succeeded. No automatic repairs or emails.
 - Next, time the matched Angel reviews in DEMO.md and verify the video link and English entry. PR #19 removed the README disclosure, breaking one demo link. Sanjay deferred that item. Revisit before submitting.
+
 ## Known issues/blockers
 Large-deck upload latency remains unmeasured. Quotes verify text presence only. Groq can overstate a snapshot as a permanent exit or infer a request from reaching the ask slide. Require founder review. Abbreviation checks may reject valid shorthand.
 

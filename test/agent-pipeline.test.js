@@ -63,7 +63,7 @@ test('ACT examples respect the saved fix page and omit unavailable evidence and 
       action.proposedAction.slideFix = null;
       action.diagnosis.evidence = [];
     }
-    const client = scripted(plan, action, action);
+    const client = scripted(plan, action, complete ? action : draft(revision.trace));
     const pages = complete ? Array(10).fill('') : bodies;
     const original = await runAnalysis(client, facts, pages, recipient);
     await reconsiderAnalysis(client, original, pages, recipient, revision.context);
@@ -78,6 +78,28 @@ test('ACT examples respect the saved fix page and omit unavailable evidence and 
       assert.equal(Object.hasOwn(example.proposedAction, 'creepy_flag'), false);
     }
   }
+});
+
+test('a plan missing the edit target falls back to inspecting that slide before offering advice', async () => {
+  const client = scripted({ ...plan, pages: [3, 10] }, draft());
+  const result = await runAnalysis(client, telemetry, bodies, recipient);
+  assert.equal(result.plan.source, 'fallback');
+  const input = JSON.parse(client.calls[1][1].content);
+  assert.equal(input.slides.find((slide) => slide.page === 4).excerpt, bodies[3]);
+  assert.equal(client.calls.length, 2);
+});
+
+test('a blank edit target gets structural instructions even when another slide has text', async () => {
+  const pages = [...bodies];
+  pages[3] = '';
+  const action = draft();
+  action.diagnosis.evidence = [];
+  action.proposedAction.slideFix.text = 'Put a short headline above the supporting detail.';
+  const client = scripted(plan, action);
+  const original = await runAnalysis(client, telemetry, pages, recipient);
+  assert.equal(original.telemetryOnly, false);
+  assert.match(client.calls[1][0].content, /suggest a structural change/);
+  assert.doesNotMatch(client.calls[1][0].content, /request a source/);
 });
 
 test('PLAN failures choose three positive dwell times with stable ties, then unique drop-off and ask', async () => {
@@ -140,6 +162,16 @@ test('empty selected pages give a telemetry-only trace and never admit quotes', 
   assert.deepEqual(result.diagnosis.evidence, []);
   pages[0] = 'An unselected page cannot support this analysis';
   await assert.rejects(runAnalysis(scripted(plan, draft()), telemetry, pages, recipient), { status: 502 });
+});
+
+test('slide advice keeps the actionable edit without speculative example inputs', async () => {
+  const edit = 'Add a bullet under the market size explaining the assumptions behind the 12,000 independent grocers';
+  for (const lead of ['such as', 'for example,', 'e.g.,']) {
+    const action = draft(revision.trace);
+    action.proposedAction.slideFix.text = edit + ', ' + lead + ' projected adoption rate.';
+    const result = await reconsiderAnalysis(scripted(action), trace, bodies, recipient, revision.context);
+    assert.deepEqual(result.proposedAction.slideFix, { page: 4, text: edit + '.' });
+  }
 });
 
 test('a verified market quote cannot introduce an unsupported source or region in a slide fix', async () => {
@@ -228,6 +260,7 @@ test('reconsideration uses one ACT with separate untrusted context and preserves
   });
   const action = draft();
   action.diagnosis.evidence = [{ page: 4, quote: revision.context }];
+  action.proposedAction.email = 'Hi Mira, would the calculation behind our market estimate help?';
   const challenged = await reconsiderAnalysis(scripted(action), original, bodies, recipient, revision.context);
   assert.equal(challenged.diagnosis.evidence[0].verified, false);
   action.proposedAction.email = 'Hi Mira,\n' + revision.context.toUpperCase().replaceAll(' ', '\n');

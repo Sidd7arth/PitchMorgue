@@ -92,8 +92,30 @@ function parseAction(value: unknown, target: number | null): LlmOut['proposedAct
   return { email: email.trim(), slideFix: { page: target, text: plainText(fix.text, 400) } };
 }
 
+// Compare locally so the provider never needs a copy of the previous email.
+export function verifyRevisedEmail(email: string, original: Trace, context: string): void {
+  const words = (value: string) => normalize(value.normalize('NFKC')).match(/[\p{L}\p{N}]+/gu)?.join(' ') ?? '';
+  const note = words(context);
+  const draft = words(email);
+  if (note && (' ' + draft + ' ').includes(' ' + note + ' ')) throw invalid();
+
+  // A generic follow-up can legitimately repeat when no slide text was available.
+  const withoutGreeting = (value: string) => value.replace(/^(?:hi|hello|hey)\s+/, '');
+  if (!original.telemetryOnly && withoutGreeting(draft) === withoutGreeting(words(original.proposedAction.email))) {
+    throw new HttpError(502, 'The revised email repeated the original. Try again with a more specific topic.');
+  }
+}
+
+// Keep the edit instruction without presenting the model's illustrative inputs as facts.
+function trimSlideExample(instruction: string): string {
+  const example = /,\s+(?:such as|for example,?|e\.g\.,?)\s+[^.!?]+\.?$/i.exec(instruction);
+  if (!example) return instruction;
+  const edit = instruction.slice(0, example.index).trim();
+  return /^(?:add|show|include|explain|clarify|cite|list|place)\s/i.test(edit) ? edit + '.' : instruction;
+}
+
 export function verifyAct(
-  content: string, observation: Observation, bodies: readonly string[], context?: string,
+  content: string, observation: Observation, bodies: readonly string[],
 ): Pick<Trace, 'diagnosis' | 'proposedAction'> {
   const output = fields(parse(content), ['diagnosis', 'proposedAction']);
   const { intent, confidence, rationale, alternative, evidence } = fields(
@@ -123,12 +145,7 @@ export function verifyAct(
     const abbreviations = text.match(/\b(?:[A-Z]\.)+[A-Z]\b|\b[A-Z]{2,}\b/g) ?? [];
     const words = new Set(excerpt.match(/[a-zA-Z]+(?:\.[a-zA-Z]+)*/g)?.map(normalize));
     if (abbreviations.some((term) => !words.has(normalize(term)))) throw invalid();
-  }
-  if (context) {
-    // Match whole words so a short note cannot match part of an unrelated word.
-    const words = (value: string) => normalize(value).match(/[\p{L}\p{N}]+/gu)?.join(' ');
-    const note = words(context);
-    if (note && (' ' + words(action.email) + ' ').includes(' ' + note + ' ')) throw invalid();
+    action.slideFix.text = trimSlideExample(text);
   }
   return {
     diagnosis: { intent, confidence, rationale: explanation, alternative: other, evidence: checked },
