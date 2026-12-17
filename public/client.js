@@ -56,8 +56,17 @@ export const deleteDeck = (id) => request('/decks/' + id, { method: 'DELETE' });
 /** @param {string} id @returns {Promise<LinkList>} */
 export const listLinks = (id) => request('/decks/' + id + '/links');
 
-/** @param {string} id @param {string} label @returns {Promise<import('../src/contracts.ts').ShareLink>} */
-export const createLink = (id, label) => request('/decks/' + id + '/links', postJson({ label }));
+/**
+ * @param {string} id
+ * @param {string} label
+ * @param {Partial<import('../src/agent/contracts.ts').Recipient>} [recipient]
+ * @returns {Promise<import('../src/contracts.ts').ShareLink>}
+ */
+export function createLink(id, label, { recipientName, recipientFirm } = {}) {
+  return request('/decks/' + id + '/links', postJson({
+    label, recipientName: recipientName?.trim() || undefined, recipientFirm: recipientFirm?.trim() || undefined,
+  }));
+}
 
 /** @param {string} id @param {string} token @returns {Promise<void>} */
 export const revokeLink = (id, token) => request('/decks/' + id + '/links/' + token, { method: 'DELETE' });
