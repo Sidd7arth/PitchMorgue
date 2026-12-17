@@ -100,6 +100,5 @@ The manual task is to interpret the visit, write an email, suggest a slide chang
 
 ## Credits and reuse
 
-Sidd7arth built the frontend and demo. SanjaySagarReddy built the backend and AI workflow. The team extended its own PDF sharing and analytics application. Sidd7arth confirmed an independent implementation using [Deck-Inspector](https://github.com/Sidd7arth/Deck-Inspector) and its upstream DeckPeek by Alvaro Balbin and contributors as references only. No code or assets were copied from those projects.
-
+Sidd7arth built the frontend and demo. SanjaySagarReddy built the backend and AI workflow. The team extended its own PDF sharing and analytics application.
 [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) handles PDF structure and the generated demo. [Mozilla PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0) extracts text. Development uses [TypeScript](https://github.com/microsoft/TypeScript) (Apache-2.0) and [Node type definitions](https://github.com/DefinitelyTyped/DefinitelyTyped) (MIT). See the [locked versions](package-lock.json).
