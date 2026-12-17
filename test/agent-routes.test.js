@@ -84,6 +84,32 @@ async function setup(t) {
   return { db, model, call, analyze, restart, path, deck, token, reading, cookie };
 }
 
+test('only an exact local development POST can claim the seeded demo once', async (t) => {
+  const { call, db, model, deck, cookie } = await setup(t);
+  const previous = process.env.NODE_ENV;
+  t.after(() => {
+    if (previous === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previous;
+  });
+  db.prepare('UPDATE decks SET owner = ? WHERE id = ?').run('agent-demo-unclaimed-v1', deck);
+  const claim = (status, body = {}, suffix = '') =>
+    call('/agent/demo/claim' + suffix, body, status, cookie, '');
+  process.env.NODE_ENV = 'development';
+  await claim(404);
+  process.env.AGENT_DEMO = '1';
+  process.env.NODE_ENV = 'production';
+  await claim(404);
+  process.env.NODE_ENV = 'development';
+  await call('/agent/demo/claim', undefined, 404, cookie, '');
+  await claim(404, {}, '/extra');
+  await claim(400, { deckId: deck });
+  await claim(400, {}, '?id=1');
+  assert.deepEqual(await claim(200), { deckId: deck });
+  assert.equal(db.prepare('SELECT owner FROM decks WHERE id = ?').get(deck).owner, digest(cookie));
+  await claim(404);
+  assert.equal(model.calls.length, 0);
+});
+
 test('owner routes require the matching deck and reading, reject invalid inputs and never infer on GET', async (t) => {
   const { call, db, model, analyze, path, deck, token, cookie } = await setup(t);
   assert.deepEqual(await call(), { insight: null });
@@ -123,7 +149,7 @@ test('concurrent identical analyses share one PLAN and ACT, persist across resta
   assert.deepEqual(model.calls[1].recipient, { recipientName: 'Mira', recipientFirm: null });
   const hashes = db.prepare('SELECT body FROM agent_slides ORDER BY page').all().map(({ body }) => digest(body));
   const expectedHash = digest(JSON.stringify([
-    'v2', deck, reading, trace.telemetry, 'Mira', null, hashes, ['ollama'], trace.model,
+    'v3', deck, reading, trace.telemetry, 'Mira', null, hashes, ['ollama'], trace.model,
   ]));
   assert.deepEqual(db.prepare('SELECT input_hash FROM agent_insights').all().map((row) => row.input_hash), [expectedHash]);
   await restart();

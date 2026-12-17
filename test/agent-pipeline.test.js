@@ -55,6 +55,31 @@ test('PLAN sees numeric facts only, ACT sees selected excerpts and returns the f
   assert.deepEqual(JSON.parse(acting[1].content), { telemetry, plan: trace.plan, slides: trace.slides, recipient });
 });
 
+test('ACT examples respect the saved fix page and omit unavailable evidence and server-only flags', async () => {
+  for (const complete of [false, true]) {
+    const facts = complete ? { ...telemetry, furthest: 10, dropOffPage: null } : telemetry;
+    const action = draft();
+    if (complete) {
+      action.proposedAction.slideFix = null;
+      action.diagnosis.evidence = [];
+    }
+    const client = scripted(plan, action, action);
+    const pages = complete ? Array(10).fill('') : bodies;
+    const original = await runAnalysis(client, facts, pages, recipient);
+    await reconsiderAnalysis(client, original, pages, recipient, revision.context);
+    for (const [system] of client.calls.slice(1)) {
+      if (complete) {
+        assert.match(system.content, /slideFix to JSON null/);
+        assert.doesNotMatch(system.content, /For slideFix\.text/);
+      }
+      const example = JSON.parse(system.content.split('\n').find((line) => line.startsWith('{')));
+      assert.deepEqual(example.proposedAction.slideFix, complete ? null : { page: 4, text: 'Explain ...' });
+      assert.deepEqual(example.diagnosis.evidence, complete ? [] : [{ page: 4, quote: '...' }]);
+      assert.equal(Object.hasOwn(example.proposedAction, 'creepy_flag'), false);
+    }
+  }
+});
+
 test('PLAN failures choose three positive dwell times with stable ties, then unique drop-off and ask', async () => {
   const facts = { ...telemetry, times: [10, 20, 20, 0, 10, 0, 0, 0, 0, 0], activeMs: 60, furthest: 6, dropOffPage: 6 };
   const action = draft();
@@ -117,6 +142,18 @@ test('empty selected pages give a telemetry-only trace and never admit quotes', 
   await assert.rejects(runAnalysis(scripted(plan, draft()), telemetry, pages, recipient), { status: 502 });
 });
 
+test('a verified market quote cannot introduce an unsupported source or region in a slide fix', async () => {
+  for (const term of ['U.S.', 'USDA']) {
+    const action = draft();
+    action.proposedAction.slideFix.text = 'Explain the ' + term + ' estimate.';
+    await assert.rejects(runAnalysis(scripted(plan, action), telemetry, bodies, recipient), { status: 502 });
+    const supported = [...bodies];
+    supported[3] += ' ' + term + ' estimate';
+    const result = await runAnalysis(scripted(plan, action), telemetry, supported, recipient);
+    assert.deepEqual(result.proposedAction.slideFix, action.proposedAction.slideFix);
+  }
+});
+
 test('malformed ACT replies fail safely with no repair call or model-supplied verification', async () => {
   const { diagnosis, proposedAction } = draft();
   const invalidDiagnoses = [
@@ -159,6 +196,7 @@ test('tracking warnings remain editable but approval requires a clean plain-text
     action.proposedAction.email, 'You re-opened our deck', 'Our Analytics', 'The 3rd slide',
     'Slide #5', 'Slide four', 'You paused on pricing', 'You read\nthrough it', 'Your clicks', 'Time spent', '45 seconds',
     'Your views', 'I tracked your scrolling', 'You lingered', 'Dwell time',
+    'I noticed the market-size slide', 'We’ve noticed interest', 'The market held your attention',
   ]) {
     assert.equal(hasTrackingLanguage(email), true, email);
     assert.throws(() => validateApprovalEmail(email), { status: 422 });
