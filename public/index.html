@@ -3,22 +3,131 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#172e27">
-  <title>PitchMorgue</title>
+  <meta name="theme-color" content="#f6f4eb">
+  <title>Deck library | PitchMorgue</title>
   <link rel="stylesheet" href="/assets/base.css">
   <link rel="stylesheet" href="/assets/workspace.css">
   <link rel="stylesheet" href="/assets/agent.css">
   <script type="module" src="/assets/workspace.js"></script>
 </head>
-<body>
+<body class="founder">
+  <a href="#workspace" class="skip-link">Skip to workspace</a>
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="brand" href="/" aria-label="PitchMorgue home"><span class="brand-mark" aria-hidden="true"></span>PitchMorgue</a>
-      <nav aria-label="Workspace"><a href="/" class="nav-link" aria-current="page">Deck library</a></nav>
+      <a class="brand" href="/" aria-label="PitchMorgue home">
+        <svg width="33" height="33" viewBox="0 0 33 33" aria-hidden="true">
+          <rect width="33" height="33" rx="9" fill="var(--green)"/>
+          <path d="M10 23v-5m6.5 5V10M23 23v-9" stroke="white" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        PitchMorgue
+      </a>
+      <nav aria-label="Workspace">
+        <a class="nav-link" href="/" id="library-link">Deck library</a>
+      </nav>
+      <span class="privacy">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+        Private workspace
+      </span>
+      <a class="button secondary demo-guide" href="https://github.com/Sidd7arth/PitchMorgue/blob/main/docs/agent/DEMO.md#prepare-the-run" target="_blank" rel="noopener noreferrer">
+        Demo guide
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg>
+      </a>
     </div>
   </header>
-  <main class="workspace" id="workspace" aria-busy="true">
+  <main class="workspace" id="workspace" aria-busy="true" tabindex="-1">
     <p class="notice" role="status">Loading your workspace…</p>
   </main>
+  <template id="library-view">
+    <section class="library-hero" aria-labelledby="library-title">
+      <div>
+        <p class="eyebrow">Every pitch leaves clues</p>
+        <h1 id="library-title">Know who to follow up with.<br><em>Know what to say.</em></h1>
+        <p class="intro">AI uses investor activity and slide evidence to draft a personal reply and suggest deck improvements. You decide what to send.</p>
+      </div>
+      <svg class="inbox-art" viewBox="0 0 420 240" aria-hidden="true" fill="none" stroke="#23513d" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6">
+        <defs>
+          <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
+            <path d="M0 0v5" stroke="#fffef9" opacity=".24"/>
+          </pattern>
+        </defs>
+        <ellipse cx="211" cy="217" rx="164" ry="10" fill="#e1e5d4" stroke="none"/>
+        <g transform="rotate(-6 203 129)">
+          <path d="M91 88 197 18q7-5 14 0l106 70v119H91Z" fill="#8eb39a"/>
+          <path d="M91 88 197 18q7-5 14 0l106 70v119H91Z" fill="url(#hatch)"/>
+          <g transform="rotate(13 220 106)">
+            <rect x="132" y="38" width="158" height="125" rx="7" fill="#e9d2a0"/>
+            <path d="M142 48h138v103H142Z" stroke="#ac925f"/>
+          </g>
+          <rect x="117" y="44" width="172" height="128" rx="6" fill="#fffef9"/>
+          <path d="M132 61h46" stroke-width="4"/>
+          <path d="M132 71h63m-63 7h43m-43 7h55" stroke="#93a997" stroke-width="2.5"/>
+          <path d="M206 108h67"/>
+          <path d="M211 108V96h10v12m6 0V84h10v24m6 0V88h10v20m6 0V69h10v39" fill="#b1ceae"/>
+          <path d="m207 87 21-16 15 4 22-18m-10 1 10-1-1 10" stroke-width="2.4"/>
+          <path d="M91 88 204 158 317 88v113q0 7-7 7H98q-7 0-7-7Z" fill="#37775d"/>
+          <path d="M91 88 204 158 317 88v113q0 7-7 7H98q-7 0-7-7Z" fill="url(#hatch)"/>
+          <path d="M93 206 192 140q12-8 24 0l99 66q-2 3-7 3H100q-5 0-7-3Z" fill="#17543f"/>
+          <path d="m104 204 90-60q10-7 20 0l90 60" stroke="#6d997b" stroke-width="1"/>
+          <circle cx="204" cy="154" r="20" fill="#dfb363"/>
+          <circle cx="204" cy="154" r="16" stroke="#956629" stroke-width="1"/>
+          <path d="m196 154 6 6 11-12" stroke-width="3"/>
+        </g>
+        <path d="M82 208C42 195 25 168 41 142q14-23 43-2c20 17-3 32-15 20-24-23-19-77 10-100" stroke-dasharray="4 6"/>
+        <path d="m64 63 31-17-10 31-8-11Z" fill="#f1d99e"/>
+        <path d="m77 66 18-20"/>
+        <path d="M324 181q42-20 47-66M352 153q-6-25 4-39 10 19-4 39Zm11-16q25-9 31-29-24 3-31 29Zm-20 29q18-17 43-13-16 17-43 13Z" fill="#a6c3a2"/>
+        <path d="m311 37 8-16m1 24 16-10m-9 20 13-1" stroke-width="2.5"/>
+      </svg>
+    </section>
+    <div class="library-grid">
+      <section class="surface panel upload-panel" aria-labelledby="upload-heading">
+        <h2 id="upload-heading">Upload a deck</h2>
+        <form id="upload-form">
+          <label class="drop-zone" for="deck-file">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18a5 5 0 0 1-1-9.9A7 7 0 0 1 18.5 9a4.5 4.5 0 0 1-.5 9M12 21V11m-3.5 3.5L12 11l3.5 3.5"/></svg>
+            <span class="file-prompt">Drop your PDF here or <u>browse</u></span>
+            <strong id="file-label" hidden></strong>
+            <span class="muted" id="file-hint">PDF only · Up to 30 MB and 150 slides</span>
+          </label>
+          <input class="sr-only" id="deck-file" name="pdf" type="file" aria-label="Choose a PDF" aria-describedby="file-hint upload-error" accept="application/pdf,.pdf" required>
+          <label for="deck-title">Deck title</label>
+          <input class="field" id="deck-title" name="title" type="text" maxlength="120" placeholder="e.g. Series A pitch" required>
+          <p class="error" id="upload-error" role="alert" hidden></p>
+          <button class="button" type="submit">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>
+            <span>Upload PDF</span>
+          </button>
+          <p class="sr-only" role="status"></p>
+        </form>
+        <p class="privacy-note">Private until you share a link.</p>
+      </section>
+      <section class="surface panel library-panel" aria-labelledby="decks-heading">
+        <header class="panel-heading"><h2 id="decks-heading">Your decks</h2><span class="count"></span></header>
+        <p class="muted" id="library-help" hidden>Open a deck to share it or review investor visits with AI.</p>
+        <div id="deck-list"></div>
+        <div class="library-empty" hidden>
+          <p class="muted">No decks yet. Upload a PDF to get started.</p>
+          <ol class="workflow">
+            <li>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2"/></svg>
+              <div><strong>Share your pitch</strong><p>Give each investor a separate link.</p></div>
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>
+              <div><strong>Review investor activity</strong><p>See return visits and time spent on each slide.</p></div>
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9Zm9-2v6m-3-3h6"/></svg>
+              <div><strong>Analyze with AI</strong><p>Check the evidence behind a draft reply and slide advice.</p></div>
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-6 4Zm2-8 3 3 5-6"/></svg>
+              <div><strong>Challenge and decide</strong><p>Add context, compare drafts, then approve or reject.</p></div>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </div>
+  </template>
 </body>
 </html>

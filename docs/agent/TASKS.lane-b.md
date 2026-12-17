@@ -14,6 +14,16 @@ One checkbox per fresh session. Paths are repo-relative. Every task also owns do
 - [x] **B8 · submission** (55 min, S0 for draft, S4 for results). Files `README.md`, `docs/agent/DEMO.md`. Done when clean setup, env, privacy, limitations, attribution check and demo commands verified. Include **Time-Saved Report** with matched manual vs assisted diagnosis + email + slide fix through review, n [ ], manual [ ] s, assisted [ ] s including latency, difference [ ] s, cache state [ ]. **Human Judgment** records original [ ], founder context [ ], revised interpretation [ ], chosen version [ ], edit/reject [ ], rationale [ ], final decision [ ]. Use actual measurements only, label missing values unmeasured. Record demo outside Git.
 - [x] **B9 · polish** (20 min, B6, cuttable before freeze). Files `public/agent.css`. Done when extra narrow-screen spacing reviewed without changing existing dashboard styles, or marked cut with reason.
 
+## Founder Inbox · approved Dec 17
+
+One task per session before the 22:00 IST freeze. Keep the existing API, owner checks and explicit inference. Each task includes targeted regression tests, npm test, browser checks and screenshots outside Git.
+
+- [x] **B10 · design system and deck library** — public/index.html, public/base.css, public/workspace.css, public/library.js, public/workspace.js and test/agent-ui.test.js. Explain the AI workflow, polish upload, preserve private navigation and verify empty and populated states.
+- [ ] **B11 · Founder Inbox dashboard** — public/deck.js, public/agent-priority.js, public/workspace.css, public/agent.css and UI tests. Put the server-ranked review queue and selected reading above secondary analytics. Preserve share controls, refresh, identity and metrics.
+- [ ] **B12 · AI analysis** — public/agent-panel.js, public/agent.css and UI tests. Highlight explicit Analyze with AI, disclosure, ask validation, pending and saved states, four trace sections, evidence, uncertainty and suggested actions.
+- [ ] **B13 · disagreement and founder review** — public/agent-panel.js, public/agent.css and UI tests. Surface context and comparison, retain independent edits, explicit choice, warnings, approval, copy fallback, rejection and locks.
+- [ ] **B14 · responsive verification and rehearsal** — Lane B public styles and UI/demo tests. Check 1440, 1280, 1024, 768, 390 and 375 px, keyboard and reduced motion. Rehearse the fictional workflow with injected replies. Use a live provider only with separate authorization.
+
 ## B8 submission checklist
 
 Use the [official requirements](https://ai-agents-founders-hetic-26.devpost.com/) and [rules §2](https://ai-agents-founders-hetic-26.devpost.com/rules). Submit before Dec 18, 17:00 Paris / 21:30 IST despite the later page banner.
@@ -37,4 +47,4 @@ B9 merged in PR #16 at 876549c. PR #15 contains the PDF.js patch. A clean public
 
 - [ ] Record matched manual and assisted times through review using the [timing protocol](DEMO.md#time-saved-report). The current report has zero pairs. Do not substitute request latency or the recording length.
 - [ ] Confirm development tools and plans, including Copilot's assistance on the branch merge. Preserve the AI Disclosure Statement and its link from DEMO.md.
-- [ ] Coordinate the stale PDF.js references with [PR #17](https://github.com/Sidd7arth/PitchMorgue/pull/17). Lane B owns the README and Lane A owns the agent map.
+- [x] Coordinate the stale PDF.js references with [PR #17](https://github.com/Sidd7arth/PitchMorgue/pull/17). Lane B owns the README and Lane A owns the agent map.
