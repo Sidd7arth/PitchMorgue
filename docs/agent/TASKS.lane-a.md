@@ -18,3 +18,5 @@ One checkbox per fresh session. Paths are repo-relative. Every task also owns do
 - [x] **A8 · second provider rehearsal** (20 min, A6, cuttable). Cut on Dec 17. No Gemini key was configured and Ollama listed no installed models. Groq remains the only provider tested live.
 - [x] **Approved maintenance · PDF.js** Updated both npm manifests to pdfjs-dist 6.2.108. Verified clean installation, server extraction and browser rendering. See STATE for the advisory and results.
 - [x] **PR #15 review follow-up · PR #17** Corrected PDF.js guidance in README and AGENT_MAP. Confirmed npm semver equivalence and tested a strict Node 23 installation before retaining the engine range.
+- [x] **S4 submission review** Verified merged PR #17, checked GitHub issues, reviews and Actions, ran the combined suite and compared the edited draft checks with the decision API. Matched timings and publication remain outstanding.
+- [x] **B5 warning follow-up** With Sanjay's approval, aligned edited draft warnings in public/agent-panel.js with the server. Added tests in test/agent-ui.test.js for both versions, blocked approval and copy, and recovery after a clean edit.

@@ -752,6 +752,33 @@ test('a conflicting note reloads the saved comparison, keeps edits and renders u
 });
 
 for (const version of ['original', 'revised']) {
+  test('edited ' + version + ' warns about tracking language before approval', async (t) => {
+    const ui = await openReview(t, revised);
+    const index = version === 'original' ? 0 : 1;
+    ui.choose(version);
+    const check = ui.input('checkbox');
+    const approve = ui.button('Approve and Copy');
+    const warning = 'Remove references to reading activity or slide numbers before approving.';
+    for (const email of [
+      'I noticed the market sizing question.', "I've noticed interest.", 'WE’VE   NOTICED interest.',
+      'We noticed the estimate.', 'The idea held your attention.', 'Our rollout held attention.',
+    ]) {
+      ui.edit(email, index);
+      assert.ok(ui.texts().includes(warning), email);
+      assert.equal(check.disabled, true);
+      assert.equal(approve.disabled, true);
+      ui.click('Approve and Copy');
+    }
+    assert.deepEqual(ui.calls, [getSaved]);
+    assert.deepEqual(ui.copied, []);
+    ui.edit('Would a breakdown of our market estimate help?', index);
+    assert.ok(!ui.texts().includes(warning));
+    assert.equal(check.disabled, false);
+    assert.equal(approve.disabled, true);
+    ui.confirm();
+    assert.equal(approve.disabled, false);
+  });
+
   test('choosing ' + version + ' requires a fresh review and preserves both traces on locked reload', async (t) => {
     const locked = { ...revised, status: 'approved', selectedVersion: version,
       finalEmail: 'Persisted ' + version, decidedAt: revised.revision.createdAt + 2000 };
