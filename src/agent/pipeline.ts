@@ -3,7 +3,7 @@ import type { Recipient, Telemetry, Trace } from './contracts.ts';
 import type { ModelClient } from './provider.ts';
 import { actMessages, planMessages } from './prompts.ts';
 import type { Challenge, Observation } from './prompts.ts';
-import { parsePlan, verifyAct } from './verify.ts';
+import { parsePlan, verifyAct, verifyRevisedEmail } from './verify.ts';
 
 // Project the numeric fields explicitly, even if the caller passed a richer database row.
 function snapshot(input: Telemetry): Telemetry {
@@ -27,7 +27,12 @@ function fallbackPlan(telemetry: Telemetry): Trace['plan'] {
 async function planInspection(client: ModelClient, telemetry: Telemetry): Promise<Trace['plan']> {
   try {
     const response = await client.complete(planMessages(telemetry));
-    return { ...parsePlan(response.content, telemetry.pages), source: 'model' };
+    const plan = parsePlan(response.content, telemetry.pages);
+    // A page-specific edit needs the actual target, even if PLAN overlooked it.
+    if (telemetry.dropOffPage !== null && !plan.pages.includes(telemetry.dropOffPage)) {
+      return fallbackPlan(telemetry);
+    }
+    return { ...plan, source: 'model' };
   } catch {
     return fallbackPlan(telemetry);
   }
@@ -38,7 +43,7 @@ async function interpret(
   challenge?: Challenge,
 ): Promise<Trace> {
   const { content, provider, model } = await client.complete(actMessages(observation, recipient, challenge));
-  const result = verifyAct(content, observation, bodies, challenge?.context);
+  const result = verifyAct(content, observation, bodies);
   return { ...observation, ...result, provider, model };
 }
 
@@ -65,7 +70,8 @@ export async function reconsiderAnalysis(
   client: ModelClient, original: Trace, bodies: readonly string[], recipient: Recipient, context: string,
 ): Promise<Trace> {
   const { telemetry, plan, slides, telemetryOnly, diagnosis } = original;
-  return interpret(client, { telemetry, plan, slides, telemetryOnly }, bodies, recipient, {
-    originalDiagnosis: diagnosis, context: normalizeContext(context),
-  });
+  const challenge = { originalDiagnosis: diagnosis, context: normalizeContext(context) };
+  const revised = await interpret(client, { telemetry, plan, slides, telemetryOnly }, bodies, recipient, challenge);
+  verifyRevisedEmail(revised.proposedAction.email, original, challenge.context);
+  return revised;
 }

@@ -130,6 +130,21 @@ test('only valid notes on the owned reading reach inference, with the original o
   assert.deepEqual(model.calls[0].telemetry, trace.telemetry);
 });
 
+test('cosmetic email changes cannot consume the one revision, even with a new diagnosis', async (t) => {
+  const { call, model, insight, note } = await setup(t);
+  const output = act(revision.trace);
+  output.proposedAction.email = insight.trace.proposedAction.email.replace(/^Hi /, 'Hello ').toUpperCase().replaceAll(',', '…') + '!';
+  model.reply = () => output;
+  const error = await call('/reconsider', note, 502);
+  assert.match(error.error, /repeated the original/);
+  assert.deepEqual(await call(), { insight });
+  assert.equal(model.calls.length, 1);
+  model.reply = () => act(revision.trace);
+  const retried = await call('/reconsider', note);
+  assert.deepEqual(retried.insight.revision.trace, revision.trace);
+  assert.equal(model.calls.length, 2);
+});
+
 test('failed ACT leaves the original retryable and the revision repeats quote and email checks', async (t) => {
   const { call, model, insight, note } = await setup(t);
   const output = act(revision.trace);
