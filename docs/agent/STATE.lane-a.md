@@ -1,7 +1,7 @@
 # Lane A · Agent core
 
 ## Current status
-SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A6r and the early live Groq rehearsal are complete on this lane. S1 merged via PR #2 at 5ce3616. S2 merged via PR #4 at 31be3ef. S3 awaits the Lane A merge.
+SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A7 are complete on this lane. S1 merged via PR #2 at 5ce3616. S2 merged via PR #4 at 31be3ef. S3 confirmed at ab86c94. S4 awaits A7 and B7 merges and both lanes' evidence.
 
 ## Completed tasks
 - S0 | v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | confirmed 10363fc is an ancestor
@@ -27,11 +27,20 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A6r and the early live Gro
 - Both final runs verified one-time demo claim, ranking, wrong deck and owner denial, immutable observations, cached repeats with zero extra model calls, 409 after decision and isolated deck deletion cascade. These are single-run endpoint timings, not founder time savings.
 - Earlier runs exposed an invalid revision (502, exact offending field unknown), a completed reading with a non-null fix (502), intrusive drafts and invented source or region abbreviations. Updated ACT guidance, validation and cache version v3. Kept strict checks and retry semantics.
 
+## A7 · combined backend integration · Dec 17, 2026
+- Confirmed both S3 entries on origin/main. PR #11 at ab86c94 includes Lane A 7da2ee2 and PR #10 at fd14d31 with Lane B 43fd5a9. Verified required ancestry and fast-forwarded Lane A. Both typechecks and all 104 tests passed on the unmodified merge with Node 22.13.1.
+- S4 | Lane A backend integration | ab86c94 live run, 35db734 HTTP regression | Both typechecks and 105 tests passed after adding the regression. No production code or dependency changes.
+- Three isolated Northstar Pantry seeds, one-time HTTP claims, ranked Partner / Seed VC / Angel. Groq openai/gpt-oss-120b on Free, no fallback or mocks. Eight live calls, 9,798 reported tokens. Ask page 10. Single-run endpoint times include first-use PDF extraction. No messages sent.
+- Partner return | Analyze 5,050 ms, cached 15 ms. Two verified quotes. No slide fix. Approved edited original.
+- Seed VC | Analyze 3,559 ms, Reconsider 1,678 ms, cached 9 / 8 ms. One verified quote per version. No slide fix. Approved edited revision.
+- Angel | Analyze 4,844 ms, Reconsider 1,959 ms, cached 12 / 4 ms. One verified quote per version. Slide 4 fix. Rejected both.
+- Verified wrong-owner and wrong-deck denial, frozen observations, repeated cache hits without inference, removal from priorities, retained traces and decision locks after HTTP server restart, and deletion cascades in the isolated stores. The route regression also checks a different owned deck survives. Browser clipboard and UI rehearsal belong to B7.
+
 ## Next exact step
-Merge the Lane A demo mount and rehearsal fixes via PR. Confirm both S3 entries and code ancestry on fresh main, then run A7 and publish S4 evidence. This lane rehearsal does not close A7.
+Merge the A7 test and records via PR. Confirm B7 evidence and both merges on main before marking S4 ready. A8 is optional and requires another eligible free provider.
 
 ## Known issues/blockers
-Main at fd14d31 lacks the A6 demo mount. Large-deck upload latency remains unmeasured. Verified quotes only confirm text presence. Groq sometimes overstates a snapshot as a permanent exit or confuses founder and viewer. Require founder review. The abbreviation check can reject valid shorthand absent from the excerpt and cannot verify every claim. Lane B should align edited-draft warnings with the new server checks for “I noticed” and “held attention” variants.
+Large-deck upload latency remains unmeasured. Verified quotes only confirm text presence. Groq sometimes overstates a snapshot as a permanent exit or treats reaching the ask slide as confirming a request. Require founder review. The abbreviation check can reject valid shorthand absent from the excerpt and cannot verify every claim. Lane B should align edited-draft warnings with the server checks for “I noticed” and “held attention” variants.
 
 ## How to run/test
 From root on Node >=22.13.0 use `npm ci` on fresh checkout, `npm test`, `npm run dev`. For A6 and A6r run `node --experimental-strip-types --test test/agent-routes.test.js test/agent-reconsider.test.js`. Local default http://127.0.0.1:3000.

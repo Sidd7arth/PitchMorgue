@@ -81,7 +81,14 @@ async function setup(t) {
     return result;
   }
   const analyze = (askPage = 10, status) => call('/analyze', { askPage }, status);
-  return { db, model, call, analyze, restart, path, deck, token, reading, cookie };
+  async function deleteDeck(owner = cookie) {
+    const response = await request('http://127.0.0.1:' + app.address().port + '/api/decks/' + deck, {
+      method: 'DELETE', headers: { Cookie: 'pitchmorgue_owner=' + owner },
+    });
+    await response.arrayBuffer();
+    return response.status;
+  }
+  return { db, model, call, analyze, deleteDeck, restart, path, deck, token, reading, cookie };
 }
 
 test('only an exact local development POST can claim the seeded demo once', async (t) => {
@@ -249,6 +256,47 @@ test('a saved revision survives a cache hit and can be explicitly selected for a
   assert.deepEqual(decision.insight.trace, insight.trace);
   assert.deepEqual(decision.insight.revision, revision);
   assert.equal(model.calls.length, 2);
+});
+
+test('revised approval survives restart and only the owner can delete its full reading history', async (t) => {
+  const { db, model, call, analyze, deleteDeck, restart, path, deck, cookie } = await setup(t);
+  const otherDeck = secret();
+  db.prepare('INSERT INTO decks VALUES (?, ?, ?, 1, ?, 1)').run(otherDeck, digest(cookie), 'Other', Buffer.alloc(0));
+  db.prepare('INSERT INTO agent_slides VALUES (?, 1, ?)').run(otherDeck, 'Keep this slide');
+  const { insight } = await analyze();
+  const note = { insightId: insight.id, context: 'Mira asked about market sizing.' };
+  await call('/reconsider', note, 404, secret());
+  await call('/reconsider', note, 404, cookie, path.replace(deck, otherDeck));
+  assert.equal(model.calls.length, 2);
+
+  const draft = 'Hi Mira, would you like a breakdown of the estimate?';
+  model.reply = async () => ({ ...act, proposedAction: { ...act.proposedAction, email: draft } });
+  const revised = await call('/reconsider', note);
+  assert.equal(revised.cached, false);
+  assert.deepEqual(revised.insight.trace, insight.trace);
+  assert.equal(revised.insight.revision.context, note.context);
+  assert.equal(revised.insight.revision.trace.proposedAction.email, draft);
+  assert.deepEqual(await call('/reconsider', note), { ...revised, cached: true });
+  assert.deepEqual(await analyze(), { ...revised, cached: true });
+  const email = 'Hi Mira, would a market sizing breakdown help?';
+  const approved = await call('/decision', { insightId: insight.id, decision: 'approved', version: 'revised', email });
+  await restart();
+  assert.equal(await deleteDeck(secret()), 404);
+  assert.deepEqual(await call(), approved);
+  assert.deepEqual(approved.insight.revision, revised.insight.revision);
+  assert.equal(approved.insight.selectedVersion, 'revised');
+  assert.equal(approved.insight.finalEmail, email);
+  await call('/reconsider', note, 409);
+  await call('/decision', { insightId: insight.id, decision: 'rejected' }, 409);
+
+  assert.equal(await deleteDeck(), 204);
+  await call('', undefined, 404);
+  await call('/analyze', { askPage: 10 }, 404);
+  assert.equal(model.calls.length, 3);
+  for (const table of ['links', 'readings', 'attention', 'agent_insights']) {
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ' + table).get().n, 0, table);
+  }
+  assert.deepEqual(db.prepare('SELECT deck_id FROM agent_slides').all().map((row) => row.deck_id), [otherDeck]);
 });
 
 test('two decisions on different snapshots can only lock one insight', async (t) => {
