@@ -43,15 +43,15 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A7 are complete. S1 merged
 ## PDF.js maintenance · Dec 17, 2026
 - Sanjay approved updating pdfjs-dist 5.7.284 to 6.2.108 for [GHSA-hq66-cqwq-w95j](https://github.com/advisories/GHSA-hq66-cqwq-w95j). The lockfile resolves optional @napi-rs/canvas to 1.2.1. No new direct dependencies.
 - Node 22.13.1 passed both typechecks and 106 tests including upload, extraction, blank pages and unchanged bytes. Repeated with npm ci in a fresh temporary export using the patched manifests. Browser loaded the ten-page Northstar Pantry PDF, navigated to slides 4, 7 and 10 and displayed text and artwork with no console errors or warnings.
-
-- PR #15 merged at 39514b7. Synced main 1f29c75. PR #17 updates the README warning with Sanjay's approval and the runtime section of AGENT_MAP to match the 6.2.108 lockfile. No runtime or dependency change.
+- PR #15 merged at 39514b7. PR #17 merged at 01bd7ef and updates the README warning with Sanjay's approval and the runtime section of AGENT_MAP to match the 6.2.108 lockfile. No runtime or dependency change.
 - npm semver confirmed both engine ranges accept Node 23. An isolated export passed npm ci --engine-strict on Node 23.11.1. Both typechecks and all 106 tests passed on Node 22.13.1 and 23.11.1.
 
-## Next exact step
-Review and merge the documentation correction in PR #17. Use the generated PDF on loopback for evaluation.
+## Submission review · Dec 17, 2026
+- Synced main 01bd7ef. No open GitHub issues or PRs at review. Six successful Actions runs, no reported checks on the merge commit. Both local typechecks and 106 tests passed on Node 22.13.1.
+- Next, time the matched Angel reviews in DEMO.md and verify the video link and English entry. PR #19 removed the README disclosure, breaking one demo link. Sanjay deferred that item. Revisit before submitting.
 
 ## Known issues/blockers
-Large-deck upload latency remains unmeasured. Verified quotes only confirm text presence. Groq sometimes overstates a snapshot as a permanent exit or treats reaching the ask slide as confirming a request. Require founder review. The abbreviation check can reject valid shorthand absent from the excerpt and cannot verify every claim. Lane B should align edited-draft warnings with the server checks for “I noticed” and “held attention” variants.
+Large-deck upload latency remains unmeasured. Quotes verify text presence only. Groq can overstate a snapshot as a permanent exit or infer a request from reaching the ask slide. Require founder review. Abbreviation checks may reject valid shorthand. B5 follow-up: the browser missed four “noticed” and “held attention” variants. All eight HTTP approvals across both versions returned 422, kept the insight unchanged and allowed a clean edit afterward.
 
 ## How to run/test
 From root on Node >=22.13.0 use `npm ci` on fresh checkout, `npm test`, `npm run dev`. For A6 and A6r run `node --experimental-strip-types --test test/agent-routes.test.js test/agent-reconsider.test.js`. Local default http://127.0.0.1:3000.
