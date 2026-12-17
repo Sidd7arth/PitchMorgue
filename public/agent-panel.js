@@ -118,6 +118,7 @@ const trackingPatterns = [
   /\b(?:track(?:s|ed|ing|er)?|view(?:s|ed|ing|ers?)?|click(?:s|ed|ing)?|scroll(?:s|ed|ing)?)\b/,
   /\b(?:re[- ]?open(?:s|ed|ing)?|open(?! to\b)|opens|opened|opening)\b/,
   /\b(?:read(?:ing)? through|noticed you|saw you|spent|spending|linger(?:s|ed|ing)?|dwell(?:s|ing)?|dwelt|analytics?)\b/,
+  /\b(?:(?:i|we)(?:['’]ve)? noticed|held (?:your )?attention)\b/,
   /\b(?:seconds?|minutes?|time spent|time on|drop[- ]?off|revisit(?:s|ed|ing)?)\b|\b\d+\s*(?:secs?|mins?|ms)\b/,
   /\b(?:slide|page)s?\s*(?:number\s*|no\.?\s*|#\s*)?\d+|\b\d+(?:st|nd|rd|th)\s+(?:slide|page)\b/,
   /\b(?:slide|page) (?:one|two|three|four|five|six|seven|eight|nine|ten)\b/,

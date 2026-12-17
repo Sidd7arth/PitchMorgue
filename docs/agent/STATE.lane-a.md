@@ -48,10 +48,10 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A7 are complete. S1 merged
 
 ## Submission review · Dec 17, 2026
 - Synced main 01bd7ef. No open GitHub issues or PRs at review. Six successful Actions runs, no reported checks on the merge commit. Both local typechecks and 106 tests passed on Node 22.13.1.
+- B5 follow-up | Sanjay approved the Lane A fix for edited original and revised drafts. Both UI regressions failed before the fix and passed afterward. The panel now matches the server on “noticed” and “held attention” variants. Clean edits require fresh confirmation. Both typechecks and 108 tests passed on Node 22.13.1.
 - Next, time the matched Angel reviews in DEMO.md and verify the video link and English entry. PR #19 removed the README disclosure, breaking one demo link. Sanjay deferred that item. Revisit before submitting.
-
 ## Known issues/blockers
-Large-deck upload latency remains unmeasured. Quotes verify text presence only. Groq can overstate a snapshot as a permanent exit or infer a request from reaching the ask slide. Require founder review. Abbreviation checks may reject valid shorthand. B5 follow-up: the browser missed four “noticed” and “held attention” variants. All eight HTTP approvals across both versions returned 422, kept the insight unchanged and allowed a clean edit afterward.
+Large-deck upload latency remains unmeasured. Quotes verify text presence only. Groq can overstate a snapshot as a permanent exit or infer a request from reaching the ask slide. Require founder review. Abbreviation checks may reject valid shorthand.
 
 ## How to run/test
 From root on Node >=22.13.0 use `npm ci` on fresh checkout, `npm test`, `npm run dev`. For A6 and A6r run `node --experimental-strip-types --test test/agent-routes.test.js test/agent-reconsider.test.js`. Local default http://127.0.0.1:3000.
