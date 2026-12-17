@@ -56,6 +56,7 @@ const trackingPatterns = [
   /\b(?:track(?:s|ed|ing|er)?|view(?:s|ed|ing|ers?)?|click(?:s|ed|ing)?|scroll(?:s|ed|ing)?)\b/,
   /\b(?:re[- ]?open(?:s|ed|ing)?|open(?! to\b)|opens|opened|opening)\b/,
   /\b(?:read(?:ing)? through|noticed you|saw you|spent|spending|linger(?:s|ed|ing)?|dwell(?:s|ing)?|dwelt|analytics?)\b/,
+  /\b(?:(?:i|we)(?:['’]ve)? noticed|held (?:your )?attention)\b/,
   /\b(?:seconds?|minutes?|time spent|time on|drop[- ]?off|revisit(?:s|ed|ing)?)\b|\b\d+\s*(?:secs?|mins?|ms)\b/,
   /\b(?:slide|page)s?\s*(?:number\s*|no\.?\s*|#\s*)?\d+|\b\d+(?:st|nd|rd|th)\s+(?:slide|page)\b/,
   /\b(?:slide|page) (?:one|two|three|four|five|six|seven|eight|nine|ten)\b/,
@@ -115,6 +116,14 @@ export function verifyAct(
     return { page, quote, verified };
   });
   const action = parseAction(output.proposedAction, observation.telemetry.dropOffPage);
+  if (action.slideFix) {
+    // A verified quote does not substantiate a new source or region in the suggested edit.
+    const { page, text } = action.slideFix;
+    const excerpt = observation.slides.find((slide) => slide.page === page)?.excerpt ?? '';
+    const abbreviations = text.match(/\b(?:[A-Z]\.)+[A-Z]\b|\b[A-Z]{2,}\b/g) ?? [];
+    const words = new Set(excerpt.match(/[a-zA-Z]+(?:\.[a-zA-Z]+)*/g)?.map(normalize));
+    if (abbreviations.some((term) => !words.has(normalize(term)))) throw invalid();
+  }
   if (context) {
     // Match whole words so a short note cannot match part of an unrelated word.
     const words = (value: string) => normalize(value).match(/[\p{L}\p{N}]+/gu)?.join(' ');

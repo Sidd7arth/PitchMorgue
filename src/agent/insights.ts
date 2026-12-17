@@ -116,7 +116,7 @@ export async function analyze(
   const bodies = await loadSlideTexts(db, owner, deckId);
   const recipient = requireReading(db, scope);
   const hash = digest(JSON.stringify([
-    'v2', deckId, readingId, telemetry, recipient.recipientName, recipient.recipientFirm,
+    'v3', deckId, readingId, telemetry, recipient.recipientName, recipient.recipientFirm,
     bodies.map(digest), client.providerOrder, client.model,
   ]));
   const hit = findInsight(db, readingId, hash);

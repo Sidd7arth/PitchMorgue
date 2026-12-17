@@ -149,7 +149,7 @@ test('concurrent identical analyses share one PLAN and ACT, persist across resta
   assert.deepEqual(model.calls[1].recipient, { recipientName: 'Mira', recipientFirm: null });
   const hashes = db.prepare('SELECT body FROM agent_slides ORDER BY page').all().map(({ body }) => digest(body));
   const expectedHash = digest(JSON.stringify([
-    'v2', deck, reading, trace.telemetry, 'Mira', null, hashes, ['ollama'], trace.model,
+    'v3', deck, reading, trace.telemetry, 'Mira', null, hashes, ['ollama'], trace.model,
   ]));
   assert.deepEqual(db.prepare('SELECT input_hash FROM agent_insights').all().map((row) => row.input_hash), [expectedHash]);
   await restart();
