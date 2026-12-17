@@ -1,7 +1,7 @@
 # Lane B · Product surface
 
 ## Current status
-Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 browser checks complete on the lane as of Dec 17, 2026.
+Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified and B8 submission documents and local recording prepared on Dec 17, 2026.
 
 ## Completed tasks
 - S0 | Frozen v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | Confirmed 10363fc is an ancestor of origin/main. Compared all three fixtures with the contract.
@@ -35,18 +35,24 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 - S4 | Lane B live browser rehearsal | e238a59 on ca4f481 | Headless Chrome, fresh B3 seed, real HTTP claim, Groq openai/gpt-oss-120b with no fallback or model mocks. All seven calls succeeded with 8,032 reported tokens. Partner, Seed VC, Angel and the Angel revision had 2, 2, 1 and 1 verified quotes. All Analyze repeats and the identical revision were cached. No automatic inference.
 - Live checks | Approved the edited Angel revision, verified exact native paste and selected manual fallback on simulated denial, rejected Seed VC without copy and retained both locks on reload and restart. Repeat claim and foreign owner returned 404, duplicate decision 409. See DEMO.md for measurements and unsupported inferences about the timing of Mira's question and her intent.
 
+## B8 · Dec 17, 2026
+- S4 | Combined backend and browser integration | PR #12 ca4f481 and PR #13 2158361 | Both producer records present on origin/main. Confirmed ancestry of 35db734, 1d01d73, f4d6c6c, f2bf055 and 29262ea. Ranked visits, live Analyze and Reconsider, cache, quote checks, version choice, edit and copy, reject, restart and owner isolation passed.
+- B8 | README.md and docs/agent/DEMO.md | Public clone of 2158361 on this machine, Node 22.16.0 and npm 10.9.2. npm ci, both typechecks, all 106 tests and the separate 14 demo tests passed. No dependencies added. Seeded the isolated demo from the example settings. Verified claim 200, second claim 404 and four visits ranked Partner / Seed VC / Angel after restart with demo disabled.
+- Recording | Local PitchMorgue-demo.mp4 outside Git, 2 min 03 s, 1600 by 900, 18 chapters checked in Chrome. One fresh fictional seed on 2158361, Groq Free openai/gpt-oss-120b, seven live calls and 8,342 reported tokens, no fallback or mocks. Verified quotes 2 / 1 / 1 and 1 on revision. Angel changed from drop-off to high interest. Approved the neutral edited revision and confirmed paste, rejected Seed VC without copying. Only Partner remained on refresh.
+- Submission | Sidd7arth confirmed independent implementation with Deck-Inspector and DeckPeek as references only. No matched timings, n = 0. Keep savings unmeasured. Exact Codex plan and model across sessions unverified.
+
 ## In progress
-None.
+None. B9 remains untouched.
 
 ## Next exact step
-Verify B7 merge and both S4 producer entries on fresh origin/main before marking S4 ready. B8 has not started.
+Review and merge the B8 documentation PR. Before submitting, verify the clean fictional run on the other machine, collect matched timing evidence, confirm any missing disclosure details, upload the approved local video and complete the English Devpost page. See TASKS.lane-b.md for the checklist and deadline.
 
 ## Known issues/blockers
-S4 remains pending until the B7 PR merges. Returned a warning mismatch to B5. The browser allowed “I noticed” and “held your attention” variants. The server rejected both with 422 before any copying. No B5 or Lane A files changed.
+- Lane A dependency review needed. npm audit flagged pdfjs-dist 5.7.284 (GHSA-hq66-cqwq-w95j, high). Use only the trusted generated PDF on loopback until addressed. No dependency changes in Lane B.
+- B5 warning mismatch remains. The browser allowed “I noticed” and “held your attention” variants. The server rejected both with 422 before copying.
 
 ## How to run/test
-Node 22.16.0 verified. On fresh checkouts use `npm ci`. Run `npm test` for both typechecks and the full suite. Run `node --experimental-strip-types --test test/agent-ui.test.js` for the 37 client and UI checks or substitute test/agent-demo.test.js for the 14 demo checks.
-From the repository root run `node --env-file=.env --experimental-strip-types scripts/agent/seed.ts`. Use the same isolated directory for the server. Claim the outstanding demo before seeding again. Use ask page 10.
+Follow README.md and docs/agent/DEMO.md. npm ci then npm test. Use node --experimental-strip-types --test test/agent-demo.test.js for the 14 demo checks. Use ask slide 10.
 
 ## Env setup state
-Use docs/agent/DEMO.md for the isolated development setup. Keep keys server-side and disable AGENT_DEMO after claiming. The repeatable test uses temporary stores and simulated provider responses. Local Groq settings are in the ignored .env. The browser rehearsal used process-only demo flags and a temporary data directory.
+Keep .env ignored and server-only. Use a fresh isolated directory under data/ and disable AGENT_DEMO after claiming. The test suite uses injected model replies. The recording used temporary demo settings without changing the local server configuration.

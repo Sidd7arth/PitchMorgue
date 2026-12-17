@@ -1,10 +1,16 @@
-# Northstar Pantry · combined rehearsal
+# PitchMorgue demo · Northstar Pantry
+
+**A founder has four pitch deck visits and one question. Who needs a follow-up?** PitchMorgue ranks the visits, checks slide references and drafts a reply. Watch the Angel visit closely. A pause on the market slide supports more than one explanation. A founder can challenge the diagnosis, keep the useful suggestion and decide exactly what to copy.
+
+[Installation and architecture](../../README.md) · [Human Judgment](#human-judgment) · [Time-Saved Report](#time-saved-report) · [AI Disclosure Statement](../../README.md#ai-disclosure-statement) · [Responsible AI](../../README.md#responsible-ai)
 
 Use a separate browser profile and a fresh, isolated database for this fictional deck. Keep the same browser profile and loopback hostname throughout the run. A claim assigns ownership to the browser cookie, and a saved decision locks that reading.
 
 ## Prepare the run
 
-From the repository root on Node 22.13.0 or later, install dependencies with `npm ci` on a fresh checkout. For the live path, use a verified free project or local open-weight model. Set these values in the ignored root `.env` on the server only.
+From the repository root on Node 22.13.0 or later, run `npm ci` and `npm test`. For the complete credential-free regression, run `node --experimental-strip-types --test test/agent-demo.test.js`. It uses real HTTP routes and a simulated model transport. To inspect the seeded dashboard without a provider, follow the steps below through **Review**. Live **Analyze** and **Reconsider** require a provider.
+
+Follow [server configuration](../../README.md#server-configuration) to copy `.env.example` once. Set these values in the ignored root `.env` on the server only. Use the generated PDF and loopback interface for this demo.
 
 ```dotenv
 HOST=127.0.0.1
@@ -15,7 +21,7 @@ PITCHMORGUE_DATA_DIR=data/rehearsal-01
 LLM_FALLBACK=
 ```
 
-Add `LLM_PROVIDER`, `LLM_MODEL` and the matching `GROQ_API_KEY`, `GEMINI_API_KEY` or loopback `OLLAMA_BASE_URL`. Leave `AGENT_MOCK` unset. Use a new directory under `data/` for a fresh run. Keep the provider, model, deck, readings and ask page unchanged for cache checks. Run these commands in PowerShell or Git Bash.
+For the recorded setup, choose `LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-120b` and supply your own free account's `GROQ_API_KEY` locally. A local open-weight Ollama model is another option. Leave `AGENT_MOCK` empty. Use a new directory under `data/` for a fresh run. Keep the provider, model, deck, readings and ask page unchanged for cache checks. Run these commands in PowerShell or Git Bash.
 
 ```sh
 node --env-file=.env --experimental-strip-types scripts/agent/seed.ts
@@ -32,9 +38,51 @@ if (!claim.ok) throw new Error('Claim failed with HTTP ' + claim.status)
 location.assign('/decks/' + (await claim.json()).deckId)
 ```
 
-A second claim before reseeding should return 404. Stop the server, set `AGENT_DEMO=0` and restart with the same directory. Reload the dashboard. Keep credentials, cookies, private URLs and developer tools out of the recording.
+A second claim before reseeding should return 404. Stop the server with Ctrl+C, set `AGENT_DEMO=0` and rerun only the server command with the same directory. Reload the dashboard. Expect Partner, Seed VC and Angel in that order. Keep credentials, cookies, private URLs and developer tools out of the recording.
 
-## Shot list
+If the first claim returns 404, check development mode, loopback address, demo flag and matching data directory. An outstanding unclaimed seed prevents a second seed in that store. If you lose the owner cookie, start with a fresh directory. If analysis returns 503, check the free provider, model ID, quota and server environment. On 502, review the error before retrying. A retry can cost more calls. On 422 after editing, remove tracking references and check the word count.
+
+## Recorded walkthrough
+
+The 2 min 03 s captioned cut uses dashboard captures from one live Chrome run on Dec 17, 2026. It shows a scripted founder review of fictional data. Cuts omit waiting time. The video is separate from Git.
+
+| Time | What to look for |
+| --- | --- |
+| 0:00–0:30 | Review the ranked list. Analyze the Partner return and Seed VC with ask slide 10. Leave both pending. |
+| 0:30–0:52 | Analyze Angel. Expand slide times and compare the slide 4 quote to the actual excerpt. |
+| 0:52–1:18 | Add Mira's question, reconsider once and compare the two interpretations and proposed changes. |
+| 1:18–1:44 | Select the revision, edit the question, confirm topics and approve. Check the exact local paste. |
+| 1:44–2:03 | Reject Seed VC, then refresh. Only Partner remains in the queue. |
+
+The server used Groq Free with `openai/gpt-oss-120b`. Three uncached analyses and one uncached revision made seven successful calls totaling 8,342 reported tokens. No fallback or mock was enabled. The original Partner, Seed VC and Angel analyses had two, one and one verified quotes respectively. The revision had one. The [earlier live rehearsal](#live-chrome-run--dec-17-2026) is a separate run.
+
+## Human Judgment
+
+| Review step | Recorded Angel decision |
+| --- | --- |
+| Original interpretation | Drop-off. Slide 4 accounted for 45 of 62 active seconds. No time was recorded on slide 10. A pause could also reflect careful reading. |
+| Founder context | Mira asked for the assumptions behind our market estimate before our next meeting. |
+| Revised interpretation | High interest. The model treated the same pause as attention to the estimate. Both versions cited the same verified slide 4 text. |
+| Chosen version | Revised. Its slide suggestion explained what to improve by asking for the assumptions and source behind the estimate of 12,000 independent grocers. |
+| Edit and rationale | Replace a generic offer of a breakdown with a question about market size and regional rollout. Mira asked for assumptions. Neither the pause nor the note establishes investment intent. |
+| Final decision | Approve and copy the edited question below. Reject Seed VC because the pause alone gives no clear question to answer. Leave Partner pending. Nothing was sent or changed in the deck. |
+
+The earlier run labeled the same challenged Angel visit **confused**. The recording labeled it **high interest**. This disagreement shows why the founder should verify each claim and keep speculation out of the email.
+
+## Time-Saved Report
+
+| Matched pairs | Manual (s) | Assisted including latency (s) | Manual minus assisted (s) | Matched cache state |
+| ---: | --- | --- | --- | --- |
+| 0 | Unmeasured | Unmeasured | Unmeasured | Unmeasured |
+
+No end-to-end saving has been established. The request timings below exclude human review. The edited video's duration is also unsuitable as a timing sample.
+
+1. Use the same Angel snapshot, ten slides, ask page 10 and founder note for both modes. Start when the reviewer opens the visit. Stop after reviewing the diagnosis, one follow-up email and a proposed slide 4 change and recording a decision.
+2. **Manual** — inspect the reading facts and original slide, write the three outputs without assistance, check the evidence and review the email.
+3. **Assisted** — start from a fresh seed, include Analyze and Reconsider latency, check the quotes, compare versions, edit and decide. Include retries and review. Record cached repeats separately.
+4. Alternate which mode comes first across reviewers. Record both elapsed times in seconds per matched pair and subtract assisted from manual. Keep negative differences. Report the pair count and mean times for each cache state separately.
+
+## Rehearsal shot list
 
 These are planned cuts. Label any cached result shown. Run the full checks below before capturing the short sequence.
 
