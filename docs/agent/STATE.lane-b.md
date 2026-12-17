@@ -1,7 +1,7 @@
 # Lane B · Product surface
 
 ## Current status
-Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 complete on the lane as of Dec 17, 2026.
+Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 browser checks complete on the lane as of Dec 17, 2026.
 
 ## Completed tasks
 - S0 | Frozen v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | Confirmed 10363fc is an ancestor of origin/main. Compared all three fixtures with the contract.
@@ -25,20 +25,28 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 - B6 | public/deck.js mounts priorities above Recent sessions and one panel per reading ID. It refreshes the report after decisions and revocations and ignores stale responses. public/client.js preserves label-only requests and trims optional recipient fields. public/index.html loads public/agent.css for the responsive form and session rows.
 - S3 | Lane B seeded dashboard, metadata, ranked Review and session controls | B3 4d3738f, B6 3720112 | Both typechecks and 101 tests passed. Isolated Chrome with a temporary B3 seed and real HTTP routes verified Partner / Seed VC / Angel order, four readings on three links, label-only and recipient POSTs, owner-only recipient display, public metadata and PDF access, Enter/Space focus and layout from 320 to 1160 px.
 - S3 checks | A fifth reading with a duplicate label preserved the original Angel draft on refresh. Approval and rejection each removed Angel from the priorities. A failed refresh kept edits and a delayed report could not restore old priorities. Revoking the other ranked links hid the list and kept all visits. No Analyze or Reconsider calls and zero new dependencies.
-- S3 scope | The local browser checks used createApp, direct claimDemo setup, a saved insight fixture in the temporary SQLite database and a simulated clipboard. The main branch lacks the demo HTTP mount at 820e630. No live model or combined rehearsal was run.
+- S3 confirmed | Fresh origin/main ca4f481 | Verified both STATE entries and ancestry of A6 demo cf8dffb, A6r 1e5427e, B3 through B6 including B4p and B5r, and B6 evidence 43fd5a9. PR #11 ab86c94 brought in A6. PR #12 added A7 evidence 1d01d73 and HTTP regression 35db734. Both typechecks and the 105-test baseline passed.
+
+## B7 · Dec 17, 2026
+- S4 | Lane B combined dashboard rehearsal and reproducible shot list | ca4f481 browser run, f4d6c6c regression and docs/agent/DEMO.md | Both typechecks and 106 tests passed with Node 22.16.0. No new dependencies. Lane A's live Groq A7 evidence is merged in PR #12.
+- Chrome used isolated Northstar Pantry seeds, real HTTP claim and SQLite, and injected provider replies. Partner, Seed VC and Angel in order with ask 10. Three PLAN, three ACT and one revised ACT. Identical repeats added no calls. Verified 1, 1, 2 and 2 quotes respectively including Angel revision. No automatic analysis or reconsideration.
+- Founder challenge, separate drafts, explicit version choice and renewed topic check passed. Headless Chrome pasted the saved edited revision exactly. Simulated clipboard denial selected the full read-only email and Copy again worked. Reject copied nothing. Partner remained ranked. Locked reload and restart, repeat claim 404, foreign owner 404 and competing decision 409 passed.
+
+- S4 | Lane B live browser rehearsal | e238a59 on ca4f481 | Headless Chrome, fresh B3 seed, real HTTP claim, Groq openai/gpt-oss-120b with no fallback or model mocks. All seven calls succeeded with 8,032 reported tokens. Partner, Seed VC, Angel and the Angel revision had 2, 2, 1 and 1 verified quotes. All Analyze repeats and the identical revision were cached. No automatic inference.
+- Live checks | Approved the edited Angel revision, verified exact native paste and selected manual fallback on simulated denial, rejected Seed VC without copy and retained both locks on reload and restart. Repeat claim and foreign owner returned 404, duplicate decision 409. See DEMO.md for measurements and unsupported inferences about the timing of Mira's question and her intent.
 
 ## In progress
 None.
 
 ## Next exact step
-Verify S3 on fresh origin/main after both the B6 and A6 demo changes merge. Confirm both producer STATE entries before B7. B7 has not started.
+Verify B7 merge and both S4 producer entries on fresh origin/main before marking S4 ready. B8 has not started.
 
 ## Known issues/blockers
-No B6 implementation blocker. S3 is pending on main. Lane A's demo mount cf8dffb and evidence db35e29 were on origin/agent/lane-a-sanjay only at the last fetch. Lane B evidence takes effect when B6 merges. Keep browser warnings aligned with Lane A's authoritative approval checks in src/agent/verify.ts.
+S4 remains pending until the B7 PR merges. Returned a warning mismatch to B5. The browser allowed “I noticed” and “held your attention” variants. The server rejected both with 422 before any copying. No B5 or Lane A files changed.
 
 ## How to run/test
-Node 22.16.0 verified. On fresh checkouts use `npm ci`. Run `npm test` for both typechecks and the full suite. Run `node --experimental-strip-types --test test/agent-ui.test.js` for the 37 client and UI checks or substitute test/agent-demo.test.js for the 13 demo checks.
+Node 22.16.0 verified. On fresh checkouts use `npm ci`. Run `npm test` for both typechecks and the full suite. Run `node --experimental-strip-types --test test/agent-ui.test.js` for the 37 client and UI checks or substitute test/agent-demo.test.js for the 14 demo checks.
 From the repository root run `node --env-file=.env --experimental-strip-types scripts/agent/seed.ts`. Use the same isolated directory for the server. Claim the outstanding demo before seeding again. Use ask page 10.
 
 ## Env setup state
-Local seed requires NODE_ENV=development, AGENT_DEMO=1 and a dedicated PITCHMORGUE_DATA_DIR below data/ (for example data/demo). Disable the demo flag after claiming. Tests used temporary stores and synthetic data. No model calls or persistent environment changes. Live provider access and second-machine rehearsal remain unverified.
+Use docs/agent/DEMO.md for the isolated development setup. Keep keys server-side and disable AGENT_DEMO after claiming. The repeatable test uses temporary stores and simulated provider responses. Local Groq settings are in the ignored .env. The browser rehearsal used process-only demo flags and a temporary data directory.
