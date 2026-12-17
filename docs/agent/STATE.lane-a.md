@@ -42,8 +42,12 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A7 are complete. S1 merged
 - Clean setup on Sanjay's machine | Exported tracked files from e3e1ab9 into a new temporary directory without local credentials or dependencies. npm ci, both typechecks and all 106 tests passed. The 14 demo tests also passed separately with the generated fictional PDF, real HTTP and simulated inference.
 - A8 | Cut the optional second provider rehearsal. No Gemini key or installed Ollama model was available. Groq remains the only live-tested provider. No changes to .env or dependencies.
 
+## PDF.js maintenance · Dec 17, 2026
+- Sanjay approved updating pdfjs-dist 5.7.284 to 6.2.108 for [GHSA-hq66-cqwq-w95j](https://github.com/advisories/GHSA-hq66-cqwq-w95j). The lockfile resolves optional @napi-rs/canvas to 1.2.1. No new direct dependencies.
+- Node 22.13.1 passed both typechecks and 106 tests including upload, extraction, blank pages and unchanged bytes. Repeated with npm ci in a fresh temporary export using the patched manifests. Browser loaded the ten-page Northstar Pantry PDF, navigated to slides 4, 7 and 10 and displayed text and artwork with no console errors or warnings.
+
 ## Next exact step
-Coordinate a separate PDF.js maintenance update before accepting untrusted uploads. The pinned pdfjs-dist 5.7.284 is covered by [GHSA-hq66-cqwq-w95j](https://github.com/advisories/GHSA-hq66-cqwq-w95j). The patched 6.2.108 release declares compatibility with Node 22.13.1. Verify extraction and viewer behavior after upgrading. Until then use only the generated PDF on loopback.
+Merge the maintenance change via PR. Run npm ci after pulling and restart existing server processes. Lane B should update the README warning about 5.7.284 after merge. Continue to use the fictional demo on loopback for judging.
 
 ## Known issues/blockers
 Large-deck upload latency remains unmeasured. Verified quotes only confirm text presence. Groq sometimes overstates a snapshot as a permanent exit or treats reaching the ask slide as confirming a request. Require founder review. The abbreviation check can reject valid shorthand absent from the excerpt and cannot verify every claim. Lane B should align edited-draft warnings with the server checks for “I noticed” and “held attention” variants.
