@@ -191,6 +191,16 @@
 @container agent (min-width: 48rem) {
   .agent-trace, .agent-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@container agent (max-width: 23rem) {
+  .agent-analysis, .agent-status:not(:empty), .agent-section,
+  .agent-trace > .agent-note, .agent-trace > footer { padding-inline: .75rem; }
+  .agent-analysis label { flex: 1 1 auto; justify-content: space-between; }
+  .agent-analysis input { width: 4.75rem; }
+  .agent-actions > .button { flex: 1 1 auto; }
+  .agent-dwell li { grid-template-columns: 3.75rem 1fr 3.75rem; gap: .4rem; }
+  .agent-comparison { gap: .75rem; margin-block: .75rem; }
+  .agent-version, .agent-context { padding: .75rem .625rem; }
+}
 @container agent (max-width: 20rem) {
   .agent-excerpts { grid-template-columns: 1fr; gap: .25rem; }
   .agent-excerpts dt { margin-top: .45rem; }
@@ -221,4 +231,8 @@
 .agent-priority-fact + p { margin-top: .25rem; font-size: .9rem; }
 @container priorities (max-width: 36rem) {
   .agent-priority-row { grid-template-columns: 1fr; justify-items: start; }
+}
+@container priorities (max-width: 23rem) {
+  .agent-priorities li:first-child .agent-priority-row { padding-top: 0; }
+  .agent-priority-row .button { justify-self: stretch; }
 }

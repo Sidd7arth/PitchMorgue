@@ -1,7 +1,7 @@
 # Lane B · Product surface
 
 ## Current status
-Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified and B8 submission documents and local recording prepared on Dec 17, 2026.
+Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified. B8 merged in PR #14 at 8b67ded. B9 completed on Lane B from e3e1ab9.
 
 ## Completed tasks
 - S0 | Frozen v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | Confirmed 10363fc is an ancestor of origin/main. Compared all three fixtures with the contract.
@@ -41,11 +41,12 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 - Recording | Local PitchMorgue-demo.mp4 outside Git, 2 min 03 s, 1600 by 900, 18 chapters checked in Chrome. One fresh fictional seed on 2158361, Groq Free openai/gpt-oss-120b, seven live calls and 8,342 reported tokens, no fallback or mocks. Verified quotes 2 / 1 / 1 and 1 on revision. Angel changed from drop-off to high interest. Approved the neutral edited revision and confirmed paste, rejected Seed VC without copying. Only Partner remained on refresh.
 - Submission | Sidd7arth confirmed independent implementation with Deck-Inspector and DeckPeek as references only. No matched timings, n = 0. Keep savings unmeasured. Exact Codex plan and model across sessions unverified.
 
-## In progress
-None. B9 remains untouched.
+## B9 · Dec 17, 2026
+- public/agent.css | Container queries up to 23rem adjust priority and review spacing. At a 320 px viewport the draft width increased from 186 to 206 px. The ask label and three-digit field fit on one line. Wrapped buttons fill their row.
+- Verified both typechecks and 106 tests. Headless Chrome with an isolated seed and injected replies showed no horizontal overflow in the agent UI at 23 widths from 320 to 1250 px. Keyboard approval, manual copy fallback, locked reload and rejection passed. The 1024 px editor screenshot matched the baseline exactly. No live calls or new dependencies.
 
 ## Next exact step
-Review and merge the B8 documentation PR. Before submitting, verify the clean fictional run on the other machine, collect matched timing evidence, confirm any missing disclosure details, upload the approved local video and complete the English Devpost page. See TASKS.lane-b.md for the checklist and deadline.
+Review and merge the B9 spacing changes. Before submitting, verify the clean fictional run on the other machine, collect matched timing evidence, confirm any missing disclosure details, upload the approved local video and complete the English Devpost page. See TASKS.lane-b.md for the checklist and deadline.
 
 ## Known issues/blockers
 - Lane A dependency review needed. npm audit flagged pdfjs-dist 5.7.284 (GHSA-hq66-cqwq-w95j, high). Use only the trusted generated PDF on loopback until addressed. No dependency changes in Lane B.
