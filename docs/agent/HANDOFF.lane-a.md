@@ -1,9 +1,7 @@
-# A6 · demo claim mount pending S2
+# Lane A · free provider rehearsal
 
-Implemented src/agent/insights.ts (getInsight, analyze, reconsider, decide), src/agent/routes.ts (agentRoute), the src/app.ts dispatch and both route test files. A6r is complete at 1e5427e. Both typechecks and all 51 tests passed with simulated model responses.
+A6 is complete. The early live backend check is pending and does not close A7. Use the server adapter in src/agent/provider.ts and the real routes in src/agent/routes.ts. Keep credentials out of Git, chat, logs and command arguments.
 
-Only the demo branch of agentRoute is unfinished. At last fetch, origin/main at 64c847f lacked src/agent/demo/claim.ts and Lane B's S2 entry. The demo path returns 404. Do not edit Lane B files.
-
-1. Run `git status --short --branch`, `git fetch origin`, `git show origin/main:docs/agent/STATE.lane-b.md` and `git ls-tree -r --name-only origin/main -- src/agent/demo`. After S2 merge, run `git merge origin/main` on agent/lane-a-sanjay.
-2. In src/agent/routes.ts pass the full RouteContext to claimDemo for exact POST /api/agent/demo/claim before the deck/session checks. In test/agent-routes.test.js verify disabled, enabled and wrong-method cases using the merged B2 contract.
-3. Run `node --experimental-strip-types --test test/agent-routes.test.js test/agent-reconsider.test.js` and `npm test`. Update STATE including S3 evidence and TASKS, remove this handoff on clean completion, commit and push the lane. A7 awaits the full S3 merge.
+1. Confirm the Groq organization is on Free and the local ignored .env has a key. Check presence only with `node --env-file=.env -e "console.log(Boolean(process.env.GROQ_API_KEY?.trim()))"`. Use LLM_PROVIDER=groq, LLM_MODEL=openai/gpt-oss-120b, no fallback or mock.
+2. In a fresh directory under data/ set PITCHMORGUE_DATA_DIR, NODE_ENV=development and AGENT_DEMO=1 for the seed and loopback server. Run `node --experimental-strip-types scripts/agent/seed.ts` and `node --env-file=.env --experimental-strip-types server.ts`. Follow AGENT_SPEC.md to claim the fictional seed once, then disable the demo flag. Keep the owner cookie private.
+3. Exercise the Angel session with askPage 10. Measure Analyze and Reconsider with fictional context about market sizing assumptions. Check quote flags, unchanged original observations, both cached repeats, rejection and restart lock. Record results in STATE, run `npm test` and remove this handoff when complete.

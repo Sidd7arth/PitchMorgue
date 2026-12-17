@@ -1,7 +1,7 @@
 # Lane A · Agent core
 
 ## Current status
-SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A5 and A6r are complete. A6 owner routes are implemented. Only the demo claim mount awaits S2. S1 takes effect on merge to main. Update this file and TASKS after every task, append new decisions and use HANDOFF only for unfinished work.
+SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A6r are complete on this lane. S1 merged via PR #2 at 5ce3616. S2 merged via PR #4 at 31be3ef. S3 is pending.
 
 ## Completed tasks
 - S0 | v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | confirmed 10363fc is an ancestor
@@ -16,17 +16,17 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A5 and A6r are complete. A
 
 - A5 | Implemented PLAN, deterministic fallback, selected excerpts, strict ACT and quote checks. Both typechecks and all 30 tests passed, including seven pipeline tests using injected responses. No live calls or new dependencies.
 - A6r | Owner-only POST /reconsider accepts 1–500 trimmed characters. One revised ACT uses the saved observations and original diagnosis. GET and cached Analyze retain both traces. Identical notes share work and a stored result. Conflicting notes return 409. A decision on any snapshot locks the reading. No new dependencies.
-- S3 | Lane A owner GET, analyze, reconsider and decision endpoints | A6 core d580c9a, A6r 1e5427e | Both typechecks and 51 tests passed. The 11 reconsideration tests cover access, fixed facts, evidence and email verification, retry, concurrent writes, either approval and rejection with simulated model replies.
+- A6 | Confirmed B2 claimDemo export and S2 evidence on main at d75b3b7. Mounted exact POST /api/agent/demo/claim before the owner routes. Verified development flags, method, path, body, query, owner assignment and one-time use. No new dependencies.
+- S3 | Lane A owner GET, analyze, reconsider, decision and local demo claim | A6 core d580c9a, A6r 1e5427e, demo cf8dffb | Both typechecks and 83 tests passed with simulated inference. An isolated HTTP run with B3's Northstar Pantry seed verified claim and repeat denial, Partner / Seed VC / Angel order, wrong owner and deck denial, empty GET and deletion cascade.
 
 ## In progress
-A6 | src/app.ts dispatches /api/agent to agentRoute. Only the demo mount and its gate tests remain. S3 is pending until A6 including the demo, A6r and B3–B6 including B4p and B5r merge to main with both lanes' evidence.
+Provider rehearsal | Selected Groq openai/gpt-oss-120b for fictional data on the [Free plan](https://console.groq.com/docs/rate-limits). No fallback. Live inference pending local key and free plan confirmation.
 
 ## Next exact step
-Read HANDOFF.lane-a.md. Check S2 on origin/main and merge main into this lane after B2 lands. Mount only POST /api/agent/demo/claim in src/agent/routes.ts and verify its gates before checking off A6. No Lane B edits.
-After S3, run A7 on fresh main with a real free provider.
+Rehearse Analyze and Reconsider on the fictional Angel reading and verify cached repeats. Merge the A6 demo mount via PR. After both lanes confirm S3 on main, run A7 on fresh main.
 
 ## Known issues/blockers
-At the A6r recheck origin/main was 64c847f without B2 or its S2 line. /api/agent/demo/claim returns 404. No cloud credentials or installed Ollama models at A4. A7 needs a live free run. Large-deck upload latency remains unmeasured. Substring checks establish quote presence only. Language scans may miss paraphrases, so require founder review.
+Main at d75b3b7 includes B1 through B4p. S3 still needs the A6 demo mount and B5, B5r and B6 merged with evidence. Large-deck upload latency remains unmeasured. Substring checks establish quote presence only. Language scans may miss paraphrases, so require founder review.
 
 ## How to run/test
 From root on Node >=22.13.0 use `npm ci` on fresh checkout, `npm test`, `npm run dev`. For A6 and A6r run `node --experimental-strip-types --test test/agent-routes.test.js test/agent-reconsider.test.js`. Local default http://127.0.0.1:3000.
