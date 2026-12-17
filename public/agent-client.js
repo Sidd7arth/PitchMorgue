@@ -77,7 +77,9 @@ export function createAgentClient(deckId, fetchImpl = fetch) {
     const { insight, cached } = await request(sessionPath(readingId) + '/' + action, body);
     if (typeof cached !== 'boolean') throw invalidResponse();
     const result = readInsight(insight, readingId);
-    if ('insightId' in body && (result.id !== body.insightId || !result.revision)) throw invalidResponse();
+    if ('insightId' in body && (result.id !== body.insightId || result.revision?.context !== body.context)) {
+      throw invalidResponse();
+    }
     return { insight: result, cached };
   }
 
@@ -87,8 +89,10 @@ export function createAgentClient(deckId, fetchImpl = fetch) {
   }
 
   /** @param {string} readingId @param {string} insightId @param {string} context */
-  function reconsider(readingId, insightId, context) {
-    return analyzeRequest(readingId, 'reconsider', { insightId, context });
+  async function reconsider(readingId, insightId, context) {
+    const note = context.trim();
+    if (!note || note.length > 500) throw new AgentApiError(400, 'Enter 1 to 500 characters of context.');
+    return analyzeRequest(readingId, 'reconsider', { insightId, context: note });
   }
 
   /** @param {string} readingId @param {Decision} input @returns {Promise<{ insight: Insight }>} */
@@ -119,5 +123,17 @@ function readInsight(value, readingId) {
       !('id' in value) || typeof value.id !== 'string' || !('trace' in value) || !value.trace) {
     throw invalidResponse();
   }
-  return /** @type {Insight} */ (value);
+  const insight = /** @type {Insight} */ (value);
+  if (insight.revision !== null && (!insight.revision?.trace || typeof insight.revision.context !== 'string' ||
+      !insight.revision.context.trim() || insight.revision.context.length > 500 ||
+      !Number.isInteger(insight.revision.createdAt))) throw invalidResponse();
+  if (insight.status === 'approved') {
+    if (typeof insight.finalEmail !== 'string' || !insight.finalEmail.trim() ||
+        !(insight.selectedVersion === 'original' || (insight.selectedVersion === 'revised' && insight.revision))) {
+      throw invalidResponse();
+    }
+  } else if (insight.status !== 'pending' && insight.status !== 'rejected') {
+    throw invalidResponse();
+  }
+  return insight;
 }
