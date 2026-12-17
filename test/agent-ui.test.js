@@ -204,17 +204,22 @@ function panelFixture(t, ...responses) {
   const button = (name) => nodes('button').find((node) => node.textContent === name);
   const click = (name) => button(name).dispatchEvent(new Event('click'));
   const input = (type) => nodes('input').find((node) => node.type === type);
-  function edit(email) {
-    const draft = nodes('textarea')[0];
-    draft.value = email;
-    draft.dispatchEvent(new Event('input'));
+  function edit(value, index = 0) {
+    const field = nodes('textarea')[index];
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
+  }
+  function choose(version) {
+    const radios = nodes('input').filter((node) => node.type === 'radio');
+    for (const radio of radios) radio.checked = radio.value === version;
+    radios.find((radio) => radio.checked).dispatchEvent(new Event('change'));
   }
   function confirm() {
     const check = input('checkbox');
     check.checked = true;
     check.dispatchEvent(new Event('change'));
   }
-  return { panel, session, calls, nodes, texts, toggle, button, click, input, edit, confirm, copied, writeText };
+  return { panel, session, calls, nodes, texts, toggle, button, click, input, edit, choose, confirm, copied, writeText };
 }
 
 const rendered = () => new Promise((resolve) => setImmediate(resolve));
@@ -617,4 +622,221 @@ test('a failed conflict reload blocks stale writes until a successful GET retry'
   assert.equal(ui.button('Reject'), undefined);
   assert.deepEqual(ui.calls.slice(2), [getSaved, getSaved]);
   assert.equal(ui.writeText.mock.callCount(), 0);
+});
+
+const disagree = 'Disagree / Add context';
+const note = revised.revision.context;
+
+async function openReview(t, insight, ...responses) {
+  const ui = panelFixture(t, { insight }, ...responses);
+  ui.toggle(true);
+  await rendered();
+  return ui;
+}
+
+test('adding context discloses storage and provider use, validates bounds and cancels locally', async (t) => {
+  const ui = await openReview(t, original);
+  ui.edit('Keep this edit');
+  ui.click(disagree);
+  assert.ok(ui.texts().includes(original.trace.diagnosis.alternative));
+  assert.ok(ui.texts().some((text) => /configured AI provider.*stored.*Avoid confidential/.test(text)));
+  assert.ok(ui.nodes('textarea')[0].focused);
+  for (const invalid of ['', '   ', 'x'.repeat(501)]) {
+    ui.edit(invalid);
+    assert.equal(ui.button('Reconsider').disabled, true);
+    ui.click('Reconsider');
+  }
+  for (const valid of ['x', '  ' + 'x'.repeat(500) + '  ']) {
+    ui.edit(valid);
+    assert.equal(ui.button('Reconsider').disabled, false);
+  }
+  ui.click('Cancel');
+  assert.ok(ui.button(disagree).focused);
+  assert.equal(ui.nodes('textarea')[0].value, 'Keep this edit');
+  assert.ok(ui.button('Reject'));
+  ui.click(disagree);
+  assert.equal(ui.nodes('textarea')[0].value, '');
+  assert.deepEqual(ui.calls, [getSaved]);
+});
+
+test('Reconsider posts one trimmed note and compares both traces without losing the original edit', async (t) => {
+  const ui = await openReview(t, original, { insight: revised, cached: false });
+  ui.edit('Keep my original draft');
+  ui.confirm();
+  ui.click(disagree);
+  ui.edit('  ' + note + '\n');
+  assert.deepEqual(ui.calls, [getSaved]);
+  ui.click('Reconsider');
+  ui.click('Reconsider');
+  ui.click('Reject');
+  assert.equal(ui.nodes('fieldset')[0].disabled, true);
+  await rendered();
+  assert.deepEqual(ui.calls, [getSaved, post('reconsider', { insightId, context: note })]);
+  assert.equal(ui.button(disagree), undefined);
+  assert.equal(ui.button('Reconsider'), undefined);
+  assert.deepEqual(ui.nodes('h3').map((node) => node.textContent),
+    ['Observed Telemetry', 'Slide Content Referenced', 'Diagnosis', 'Proposed Action']);
+  assert.deepEqual(ui.nodes('h4').map((node) => node.textContent), ['Original', 'Revised', 'Original', 'Revised']);
+  for (const trace of [original.trace, revised.revision.trace]) {
+    assert.ok(ui.texts().includes(trace.diagnosis.rationale));
+    assert.ok(ui.texts().includes(trace.diagnosis.alternative));
+    assert.ok(ui.texts().includes(trace.proposedAction.slideFix.text));
+  }
+  assert.ok(ui.texts().includes('Founder context'));
+  assert.ok(ui.texts().includes(note));
+  assert.equal(ui.nodes('q').length, 4);
+  assert.deepEqual(ui.nodes('textarea').map((node) => node.value),
+    ['Keep my original draft', revised.revision.trace.proposedAction.email]);
+  assert.equal(ui.input('checkbox').disabled, true);
+  ui.confirm();
+  ui.click('Approve and Copy');
+  assert.equal(ui.calls.length, 2);
+  assert.deepEqual(ui.copied, []);
+});
+
+test('failed revision keeps both inputs and permits an explicit, cached retry', async (t) => {
+  const ui = await openReview(t, original, failed(502, 'Try again later.'), { insight: revised, cached: true });
+  ui.edit('My original');
+  ui.click(disagree);
+  ui.edit(note);
+  ui.click('Reconsider');
+  await rendered();
+  assert.ok(ui.texts().includes('Try again later.'));
+  assert.deepEqual(ui.nodes('textarea').map((node) => node.value), [note, 'My original']);
+  assert.equal(ui.nodes('fieldset')[0].disabled, false);
+  assert.equal(ui.calls.length, 2);
+  ui.click('Reconsider');
+  await rendered();
+  assert.ok(ui.texts().includes('Loaded cached revision.'));
+  assert.equal(ui.nodes('textarea')[0].value, 'My original');
+  assert.deepEqual(ui.calls.slice(1), Array(2).fill(post('reconsider', { insightId, context: note })));
+  assert.deepEqual(ui.copied, []);
+});
+
+test('after a revision failure the founder can still approve the edited original', async (t) => {
+  const ui = await openReview(t, original, failed(503, 'Offline'), { insight: approved });
+  ui.edit('Reviewed original');
+  ui.click(disagree);
+  ui.edit(note);
+  ui.click('Reconsider');
+  await rendered();
+  ui.confirm();
+  ui.click('Approve and Copy');
+  await rendered();
+  assert.deepEqual(ui.calls, [getSaved, post('reconsider', { insightId, context: note }),
+    post('decision', { insightId, decision: 'approved', version: 'original', email: 'Reviewed original' })]);
+  assert.deepEqual(ui.copied, [approved.finalEmail]);
+  assert.equal(ui.button('Reconsider'), undefined);
+});
+
+test('a conflicting note reloads the saved comparison, keeps edits and renders untrusted text literally', async (t) => {
+  const winner = structuredClone(revised);
+  const unsafe = '<img src=x onerror=alert(1)>';
+  winner.revision.context = unsafe;
+  winner.revision.trace.diagnosis.evidence[0] = { page: 4, quote: unsafe, verified: false };
+  const ui = await openReview(t, original, failed(409, 'Revision already exists.'), { insight: winner });
+  ui.edit('My edit');
+  ui.click(disagree);
+  ui.edit(note);
+  ui.click('Reconsider');
+  await rendered();
+  assert.deepEqual(ui.calls, [getSaved, post('reconsider', { insightId, context: note }), getSaved]);
+  assert.equal(ui.nodes('textarea')[0].value, 'My edit');
+  assert.ok(ui.texts().includes(unsafe));
+  assert.ok(ui.texts().includes('⚠ Not found in slide text'));
+  assert.equal(ui.nodes('img').length, 0);
+  assert.equal(ui.nodes('q').length, 3);
+  assert.ok(!ui.nodes('q').some((node) => node.textContent === unsafe));
+  assert.equal(ui.button(disagree), undefined);
+  assert.deepEqual(ui.copied, []);
+});
+
+for (const version of ['original', 'revised']) {
+  test('choosing ' + version + ' requires a fresh review and preserves both traces on locked reload', async (t) => {
+    const locked = { ...revised, status: 'approved', selectedVersion: version,
+      finalEmail: 'Persisted ' + version, decidedAt: revised.revision.createdAt + 2000 };
+    const ui = await openReview(t, revised, { insight: revised }, { insight: locked }, { insight: locked });
+    assert.equal(ui.button(disagree), undefined);
+    assert.equal(ui.button('Approve and Copy').disabled, true);
+    ui.edit('Original edit', 0);
+    ui.edit('Revised edit', 1);
+    ui.choose(version === 'original' ? 'revised' : 'original');
+    ui.confirm();
+    assert.equal(ui.button('Approve and Copy').disabled, false);
+    ui.choose(version);
+    assert.ok(ui.texts().some((text) => text.includes('I checked that the ' + version + ' email')));
+    assert.equal(ui.input('checkbox').checked, false);
+    assert.equal(ui.button('Approve and Copy').disabled, true);
+    ui.toggle(false);
+    ui.toggle(true);
+    await rendered();
+    assert.deepEqual(ui.nodes('textarea').map((node) => node.value), ['Original edit', 'Revised edit']);
+    ui.confirm();
+    ui.click('Approve and Copy');
+    await rendered();
+    assert.deepEqual(ui.calls, [getSaved, getSaved, post('decision', {
+      insightId, decision: 'approved', version, email: version === 'original' ? 'Original edit' : 'Revised edit',
+    })]);
+    assert.deepEqual(ui.copied, [locked.finalEmail]);
+    ui.toggle(false);
+    ui.toggle(true);
+    await rendered();
+    assert.ok(ui.texts().includes('Approved version · ' + version));
+    assert.ok(ui.texts().includes(original.trace.proposedAction.email));
+    assert.ok(ui.texts().includes(revised.revision.trace.proposedAction.email));
+    assert.equal(ui.nodes('textarea')[0].value, locked.finalEmail);
+    assert.equal(ui.nodes('textarea')[0].readOnly, true);
+    assert.equal(ui.input('radio'), undefined);
+    assert.equal(ui.button('Approve and Copy'), undefined);
+    assert.equal(ui.button('Reject'), undefined);
+    assert.equal(ui.button(disagree), undefined);
+    assert.deepEqual(ui.copied, [locked.finalEmail]);
+  });
+}
+
+test('a flagged revision needs clean edits and a new topic check while the original stays usable', async (t) => {
+  const flagged = structuredClone(revised);
+  flagged.revision.trace.proposedAction.creepy_flag = true;
+  const ui = await openReview(t, flagged);
+  ui.choose('revised');
+  assert.equal(ui.input('checkbox').disabled, true);
+  ui.choose('original');
+  assert.equal(ui.input('checkbox').disabled, false);
+  ui.choose('revised');
+  ui.edit('Topic only', 1);
+  ui.confirm();
+  assert.equal(ui.button('Approve and Copy').disabled, false);
+  ui.edit('I saw you read through the deck.', 1);
+  assert.equal(ui.input('checkbox').checked, false);
+  assert.equal(ui.button('Approve and Copy').disabled, true);
+  assert.deepEqual(ui.calls, [getSaved]);
+});
+
+test('Reject locks both versions without a selection or clipboard write', async (t) => {
+  const locked = { ...revised, status: 'rejected', decidedAt: revised.revision.createdAt + 1000 };
+  const ui = await openReview(t, revised, { insight: locked }, { insight: locked });
+  ui.click('Reject');
+  await rendered();
+  ui.toggle(false);
+  ui.toggle(true);
+  await rendered();
+  assert.deepEqual(ui.calls, [getSaved, post('decision', { insightId, decision: 'rejected' }), getSaved]);
+  assert.ok(ui.texts().includes('Rejected. This decision is locked.'));
+  assert.ok(ui.texts().includes(original.trace.diagnosis.rationale));
+  assert.ok(ui.texts().includes(revised.revision.trace.diagnosis.rationale));
+  assert.equal(ui.button('Copy again'), undefined);
+  assert.equal(ui.button('Reject'), undefined);
+  assert.equal(ui.button(disagree), undefined);
+  assert.equal(ui.nodes('textarea').length, 0);
+  assert.equal(ui.writeText.mock.callCount(), 0);
+});
+
+test('client rejects invalid context before fetch and mismatched or malformed revisions on return', async () => {
+  const { client, calls } = setup({ insight: revised, cached: true }, { insight: { ...revised, revision: {} } });
+  for (const value of ['   ', 'x'.repeat(501)]) {
+    await assert.rejects(client.reconsider(readingId, insightId, value), { status: 400 });
+  }
+  assert.equal(calls.length, 0);
+  await assert.rejects(client.reconsider(readingId, insightId, 'Different note'), AgentApiError);
+  await assert.rejects(client.getInsight(readingId), AgentApiError);
 });

@@ -1,7 +1,7 @@
 # Lane B · Product surface
 
 ## Current status
-Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 complete on the lane as of Dec 17, 2026.
+Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r complete on the lane as of Dec 17, 2026.
 
 ## Completed tasks
 - S0 | Frozen v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | Confirmed 10363fc is an ancestor of origin/main. Compared all three fixtures with the contract.
@@ -19,17 +19,20 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 - B5 | createTracePanel(session, client, { pages, writeText }) accepts optional settings. B6 should pass the deck page count for first-use ask validation. writeText defaults to the browser clipboard. Analyze is explicit and discloses provider data. Editing requires a fresh topic check. Only a successful approval copies finalEmail. Locked approvals support manual copy and Copy again. A 409 reloads by GET and blocks stale writes if that read fails.
 - B5 verification | Both typechecks and all 91 tests passed. Nine new injected-response tests in test/agent-ui.test.js cover optional ask validation, caching, preserved edits, draft limits and tracking warnings, duplicate requests, approval, clipboard denial, rejection, invalid responses, 409 recovery and locked reload. Isolated Chrome checks at 1000 and 375 px verified keyboard activation, validation, exact requests, selected read-only fallback and repeat copy with a simulated clipboard. Zero new dependencies.
 
+- B5r | public/agent-panel.js and public/agent.css compare original and revised diagnoses, alternatives, evidence and actions in the same panel. Founder context is separate from evidence. Only explicit Reconsider submits a trimmed 1–500 character note. public/agent-client.js checks the returned insight and context. Edits stay in memory per version for the current insight. Approval requires a version and fresh topic check. Reject locks both. Locked reloads show both traces and the approved version when applicable.
+- B5r verification | Both typechecks and all 101 tests passed. Ten new tests in test/agent-ui.test.js cover disclosure, cancellation, input bounds, one explicit POST, failure and retry, conflicts, original approval after failure, independent edits, both approvals, rejection and locked reload. Isolated Chrome at 1000 and 375 px verified keyboard selection, request bodies, comparison layout, manual copy fallback and reload with fixtures and a simulated clipboard. Zero new dependencies.
+
 ## In progress
 None.
 
 ## Next exact step
-B5r (disagreement) is next and has not started. Sync per AGENTS.md and read the next checkbox in TASKS.lane-b.md.
+B6 (mount and metadata) is next and has not started. Sync per AGENTS.md and read the next checkbox in TASKS.lane-b.md.
 
 ## Known issues/blockers
-No B5 blocker. S3 remains pending until A6, A6r and B3 through B6 are merged with endpoint, seed and dashboard evidence. The B3 tests call claimDemo and reportRoute directly. B4 through B5 used fixture data in isolation. B5 handles original draft approval. Keep browser warnings aligned with Lane A's authoritative approval checks in src/agent/verify.ts.
+No B5r blocker. S3 remains pending until A6, A6r and B3 through B6 are merged with endpoint, seed and dashboard evidence. The B3 tests call claimDemo and reportRoute directly. B4 through B5r used fixture data in isolation. Keep browser warnings aligned with Lane A's authoritative approval checks in src/agent/verify.ts.
 
 ## How to run/test
-Node 22.16.0 verified. On fresh checkouts use `npm ci`. Run `npm test` for both typechecks and the full suite. Run `node --experimental-strip-types --test test/agent-ui.test.js` for the 27 client and UI checks or substitute test/agent-demo.test.js for the 13 demo checks.
+Node 22.16.0 verified. On fresh checkouts use `npm ci`. Run `npm test` for both typechecks and the full suite. Run `node --experimental-strip-types --test test/agent-ui.test.js` for the 37 client and UI checks or substitute test/agent-demo.test.js for the 13 demo checks.
 From the repository root run `node --env-file=.env --experimental-strip-types scripts/agent/seed.ts`. Use the same isolated directory for the server. Claim the outstanding demo before seeding again. Use ask page 10.
 
 ## Env setup state
