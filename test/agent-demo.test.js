@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,6 +9,8 @@ import { Readable } from 'node:stream';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { createAgentClient } from '../public/agent-client.js';
+import { createApp } from '../src/app.ts';
 import { claimDemo } from '../src/agent/demo/claim.ts';
 import { extractSlides } from '../src/agent/pdf.ts';
 import { readTelemetry } from '../src/agent/telemetry.ts';
@@ -335,4 +338,131 @@ test('a failed reading insert rolls back the entire seed and permits a clean ret
   db.exec('DROP TRIGGER fail_second_reading');
   await demo.seed();
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM readings').get().count, 4);
+});
+
+// Test replies contain model fields only. The real pipeline must extract the
+// seeded PDF, compute observations, verify quotes and scan the drafts itself.
+function rehearsalReply(input, fixture) {
+  if (!input.telemetry) {
+    if (input.dropOffPage === 4) {
+      const { pages, hypothesis } = fixture.trace.plan;
+      return { pages, hypothesis };
+    }
+    return { pages: [6, 10], hypothesis: 'The unit economics may prompt a question.' };
+  }
+  if (input.telemetry.dropOffPage === 4) {
+    const { diagnosis, proposedAction } = input.context ? fixture.revision.trace : fixture.trace;
+    const evidence = diagnosis.evidence.map(({ page, quote }) => ({ page, quote }));
+    return {
+      diagnosis: { ...diagnosis, evidence },
+      proposedAction: { email: proposedAction.email, slideFix: proposedAction.slideFix },
+    };
+  }
+  const returning = input.telemetry.reopened === 1;
+  return {
+    diagnosis: {
+      intent: 'diligence', confidence: 0.5,
+      rationale: returning ? 'The link was opened again with time on unit economics and the ask.'
+        : 'The longest recorded time was on unit economics.',
+      alternative: 'The reader might have been interrupted.',
+      evidence: [{ page: 6, quote: returning ? 'Gross margin 68%' : 'CAC payback 8 months' }],
+    },
+    proposedAction: { slideFix: null, email: 'Would a breakdown of the unit economics help?' },
+  };
+}
+
+test('a claimed demo supports ranked owner review, one revision, cached reads and locked decisions', async (t) => {
+  enableDemo(t);
+  const demo = await demoDirectory(t);
+  await demo.seed();
+  const fixture = JSON.parse(await readFile(new URL('../docs/agent/fixtures/revised.sample.json', import.meta.url), 'utf8'));
+  const settings = {
+    LLM_PROVIDER: 'ollama', LLM_MODEL: fixture.trace.model, LLM_FALLBACK: '',
+    OLLAMA_BASE_URL: 'http://127.0.0.1:11434', AGENT_MOCK: '1',
+  };
+  for (const [name, value] of Object.entries(settings)) {
+    const previous = process.env[name];
+    t.after(() => {
+      if (previous === undefined) delete process.env[name];
+      else process.env[name] = previous;
+    });
+    process.env[name] = value;
+  }
+  const request = globalThis.fetch;
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, settings.OLLAMA_BASE_URL + '/v1/chat/completions');
+    const input = JSON.parse(JSON.parse(options.body).messages[1].content);
+    calls.push(input);
+    const content = JSON.stringify(rehearsalReply(input, fixture));
+    return Response.json({ choices: [{ message: { content } }] });
+  });
+
+  const app = createApp({ dataDir: demo.dataDir, secureCookies: false });
+  app.listen(0, '127.0.0.1');
+  await once(app, 'listening');
+  try {
+    const origin = 'http://127.0.0.1:' + app.address().port;
+    const claim = () => request(origin + '/api/agent/demo/claim', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+    });
+    const response = await claim();
+    assert.equal(response.status, 200);
+    const { deckId } = await response.json();
+    const cookie = response.headers.get('set-cookie').split(';')[0];
+    assert.equal((await claim()).status, 404);
+    process.env.AGENT_DEMO = '0';
+    const client = createAgentClient(deckId, (path, options) =>
+      request(origin + path, { ...options, headers: { ...options.headers, cookie } }));
+    const ranked = async () => {
+      const { sessions, priorities } = await client.getReport();
+      return priorities.map(({ readingId }) => sessions.find((entry) => entry.id === readingId));
+    };
+    const visits = await ranked();
+    assert.deepEqual(visits.map((visit) => visit.label), ['Partner', 'Seed VC', 'Angel']);
+    const [partner, seed, angel] = visits;
+    assert.equal(partner.reopened, 1);
+    const results = [];
+    for (const visit of visits) {
+      const before = calls.length;
+      assert.equal((await client.getInsight(visit.id)).insight, null);
+      assert.equal(calls.length, before);
+      const { insight, cached } = await client.analyze(visit.id, 10);
+      assert.equal(cached, false);
+      assert.equal(calls.length, before + 2);
+      const { telemetry, diagnosis } = insight.trace;
+      assert.equal(telemetry.activeMs, visit.activeMs);
+      assert.equal(telemetry.askPage, 10);
+      assert.ok(diagnosis.evidence.length && diagnosis.evidence.every((item) => item.verified));
+      assert.deepEqual(await client.analyze(visit.id, 10), { insight, cached: true });
+      assert.equal(calls.length, before + 2);
+      results.push(insight);
+    }
+    const [, sustained, original] = results;
+    const { context: note } = fixture.revision;
+    const { insight, cached } = await client.reconsider(angel.id, original.id, note);
+    assert.equal(cached, false);
+    assert.deepEqual(insight.trace, original.trace);
+    const revision = insight.revision.trace;
+    for (const key of ['telemetry', 'plan', 'slides']) assert.deepEqual(revision[key], original.trace[key]);
+    assert.ok(revision.diagnosis.evidence.length && revision.diagnosis.evidence.every((item) => item.verified));
+    assert.deepEqual(await client.reconsider(angel.id, original.id, note), { insight, cached: true });
+    assert.equal(calls.length, 7);
+    assert.equal(calls.at(-1).context, note);
+
+    const email = 'Hi Mira, would a breakdown of the market estimate help?';
+    await client.decide(angel.id, { insightId: original.id, decision: 'approved', version: 'revised', email });
+    assert.deepEqual(await ranked(), [partner, seed]);
+    await client.decide(seed.id, { insightId: sustained.id, decision: 'rejected' });
+    assert.deepEqual(await ranked(), [partner]);
+    const saved = (await client.getInsight(angel.id)).insight;
+    assert.equal(saved.selectedVersion, 'revised');
+    assert.equal(saved.finalEmail, email);
+    assert.deepEqual(saved.revision, insight.revision);
+    assert.equal((await client.getInsight(seed.id)).insight.status, 'rejected');
+    await assert.rejects(client.decide(angel.id, { insightId: original.id, decision: 'rejected' }), { status: 409 });
+    assert.equal(calls.length, 7);
+  } finally {
+    await new Promise((resolve) => app.close(resolve));
+  }
 });
