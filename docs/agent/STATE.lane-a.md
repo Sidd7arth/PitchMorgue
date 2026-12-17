@@ -1,7 +1,7 @@
 # Lane A · Agent core
 
 ## Current status
-SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A7 are complete on this lane. S1 merged via PR #2 at 5ce3616. S2 merged via PR #4 at 31be3ef. S3 confirmed at ab86c94. S4 awaits A7 and B7 merges and both lanes' evidence.
+SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A7 are complete. S1 merged via PR #2 at 5ce3616. S2 merged via PR #4 at 31be3ef. S3 confirmed at ab86c94. S4 confirmed at 2158361.
 
 ## Completed tasks
 - S0 | v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | confirmed 10363fc is an ancestor
@@ -36,8 +36,14 @@ SanjaySagarReddy owns agent/lane-a-sanjay. A0 through A7 are complete on this la
 - Angel | Analyze 4,844 ms, Reconsider 1,959 ms, cached 12 / 4 ms. One verified quote per version. Slide 4 fix. Rejected both.
 - Verified wrong-owner and wrong-deck denial, frozen observations, repeated cache hits without inference, removal from priorities, retained traces and decision locks after HTTP server restart, and deletion cascades in the isolated stores. The route regression also checks a different owned deck survives. Browser clipboard and UI rehearsal belong to B7.
 
+## Integration review · Dec 17, 2026
+- S4 | Combined backend and browser rehearsal | A7 PR #12 ca4f481 and B7 PR #13 2158361 | Confirmed both STATE records, checked B7 completion and verified 35db734, 1d01d73, f4d6c6c and e238a59 ancestry on main. B7 records live Groq, cached repeats, ranked sessions, verified quotes, revised approval, native paste, clipboard fallback, rejection, restart locks and owner isolation.
+- Synced main e3e1ab9 including the B8 documents from PR #14 at 8b67ded. Node 22.13.1 passed both typechecks and all 106 tests. Matched manual and assisted review time remains unmeasured.
+- Clean setup on Sanjay's machine | Exported tracked files from e3e1ab9 into a new temporary directory without local credentials or dependencies. npm ci, both typechecks and all 106 tests passed. The 14 demo tests also passed separately with the generated fictional PDF, real HTTP and simulated inference.
+- A8 | Cut the optional second provider rehearsal. No Gemini key or installed Ollama model was available. Groq remains the only live-tested provider. No changes to .env or dependencies.
+
 ## Next exact step
-Merge the A7 test and records via PR. Confirm B7 evidence and both merges on main before marking S4 ready. A8 is optional and requires another eligible free provider.
+Coordinate a separate PDF.js maintenance update before accepting untrusted uploads. The pinned pdfjs-dist 5.7.284 is covered by [GHSA-hq66-cqwq-w95j](https://github.com/advisories/GHSA-hq66-cqwq-w95j). The patched 6.2.108 release declares compatibility with Node 22.13.1. Verify extraction and viewer behavior after upgrading. Until then use only the generated PDF on loopback.
 
 ## Known issues/blockers
 Large-deck upload latency remains unmeasured. Verified quotes only confirm text presence. Groq sometimes overstates a snapshot as a permanent exit or treats reaching the ask slide as confirming a request. Require founder review. The abbreviation check can reject valid shorthand absent from the excerpt and cannot verify every claim. Lane B should align edited-draft warnings with the server checks for “I noticed” and “held attention” variants.
