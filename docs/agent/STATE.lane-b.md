@@ -33,10 +33,10 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 - Founder challenge, separate drafts, explicit version choice and renewed topic check passed. Headless Chrome pasted the saved edited revision exactly. Simulated clipboard denial selected the full read-only email and Copy again worked. Reject copied nothing. Partner remained ranked. Locked reload and restart, repeat claim 404, foreign owner 404 and competing decision 409 passed.
 
 ## In progress
-None.
+The additional B7 browser run with a live provider awaits local configuration. See HANDOFF.lane-b.md. The combined checks above used injected replies. No live B7 result is claimed.
 
 ## Next exact step
-Verify B7 merge and both S4 producer entries on fresh origin/main before marking S4 ready. B8 has not started.
+Resume only the additional B7 live run when the free provider is ready. Verify B7 merge and both S4 producer entries on fresh origin/main before marking S4 ready. B8 has not started.
 
 ## Known issues/blockers
 S4 remains pending until the B7 PR merges. Returned a warning mismatch to B5. The browser allowed “I noticed” and “held your attention” variants. The server rejected both with 422 before any copying. No B5 or Lane A files changed.
