@@ -119,5 +119,14 @@ function readInsight(value, readingId) {
       !('id' in value) || typeof value.id !== 'string' || !('trace' in value) || !value.trace) {
     throw invalidResponse();
   }
-  return /** @type {Insight} */ (value);
+  const insight = /** @type {Insight} */ (value);
+  if (insight.status === 'approved') {
+    if (typeof insight.finalEmail !== 'string' || !insight.finalEmail.trim() ||
+        !(insight.selectedVersion === 'original' || (insight.selectedVersion === 'revised' && insight.revision))) {
+      throw invalidResponse();
+    }
+  } else if (insight.status !== 'pending' && insight.status !== 'rejected') {
+    throw invalidResponse();
+  }
+  return insight;
 }

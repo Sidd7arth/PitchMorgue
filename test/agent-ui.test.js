@@ -163,6 +163,13 @@ class TestElement extends EventTarget {
   }
 
   setAttribute(name, value) { this.attributes.set(name, value); }
+  get value() { return this.currentValue ?? this.textContent; }
+  set value(value) { this.currentValue = value; }
+  reportValidity() {
+    return !this.value || (Number.isInteger(+this.value) && +this.value >= +this.min && (!this.max || +this.value <= +this.max));
+  }
+  focus() { this.focused = true; }
+  select() { this.selected = true; }
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
   set innerHTML(value) { throw new Error('UI content must use textContent'); }
@@ -185,14 +192,29 @@ function panelFixture(t, ...responses) {
   installTestDocument(t);
   const { client, calls } = setup(...responses);
   const session = report.sessions.find((entry) => entry.id === readingId);
-  const panel = createTracePanel(session, client);
+  const copied = [];
+  const writeText = t.mock.fn(async (email) => { copied.push(email); });
+  const panel = createTracePanel(session, client, { pages: 10, writeText });
   const nodes = (tag) => descendants(panel).filter((node) => node.tag === tag);
   const texts = () => descendants(panel).map((node) => node.textContent);
   function toggle(open) {
     panel.open = open;
     panel.dispatchEvent(new Event('toggle'));
   }
-  return { panel, session, calls, nodes, texts, toggle };
+  const button = (name) => nodes('button').find((node) => node.textContent === name);
+  const click = (name) => button(name).dispatchEvent(new Event('click'));
+  const input = (type) => nodes('input').find((node) => node.type === type);
+  function edit(email) {
+    const draft = nodes('textarea')[0];
+    draft.value = email;
+    draft.dispatchEvent(new Event('input'));
+  }
+  function confirm() {
+    const check = input('checkbox');
+    check.checked = true;
+    check.dispatchEvent(new Event('change'));
+  }
+  return { panel, session, calls, nodes, texts, toggle, button, click, input, edit, confirm, copied, writeText };
 }
 
 const rendered = () => new Promise((resolve) => setImmediate(resolve));
@@ -384,4 +406,215 @@ test('empty priorities omit the section and stale IDs never select a substitute 
     button.dispatchEvent(new Event('click'));
   }
   assert.deepEqual(reviewed, [sessions[3].id, sessions[2].id]);
+});
+
+const approved = {
+  ...original, status: 'approved', selectedVersion: 'original',
+  finalEmail: 'Hi Mira, would a market breakdown help?', decidedAt: original.createdAt + 1000,
+};
+const rejected = { ...original, status: 'rejected', decidedAt: original.createdAt + 1000 };
+const failed = (status, error) => Response.json({ error }, { status });
+const getSaved = { path: sessionPath, method: 'GET' };
+
+test('Analyze discloses provider data, validates the optional ask slide and only runs on click', async (t) => {
+  const ui = panelFixture(t, { insight: null }, { insight: original, cached: false }, { insight: original, cached: true });
+  ui.toggle(true);
+  await rendered();
+  const ask = ui.input('number');
+  assert.equal(ask.value, '');
+  assert.equal(ask.max, '10');
+  assert.ok(ui.texts().some((text) => /session activity.*slide excerpts.*recipient name and firm.*AI provider/.test(text)));
+  for (const value of ['0', '1.5', '11']) {
+    ask.value = value;
+    ui.click('Analyze');
+  }
+  ask.value = '10';
+  ask.dispatchEvent(new Event('input'));
+  assert.deepEqual(ui.calls, [getSaved]);
+  ui.click('Analyze');
+  ui.click('Analyze');
+  assert.equal(ui.nodes('fieldset')[0].disabled, true);
+  await rendered();
+  assert.ok(ui.texts().includes('Analysis complete.'));
+  assert.equal(ui.nodes('textarea')[0].value, original.trace.proposedAction.email);
+  ui.edit('My changes');
+  ui.click('Analyze');
+  await rendered();
+  assert.ok(ui.texts().includes('Loaded cached analysis.'));
+  assert.equal(ui.nodes('textarea')[0].value, 'My changes');
+  assert.deepEqual(ui.calls, [getSaved, post('analyze', { askPage: 10 }), post('analyze', { askPage: 10 })]);
+  assert.deepEqual(ui.copied, []);
+});
+
+test('a failed Analyze retains the draft and blank ask, with no implicit retry or copy on a cached lock', async (t) => {
+  const ui = panelFixture(t, { insight: original }, failed(503, 'Provider unavailable'), { insight: approved, cached: true });
+  ui.toggle(true);
+  await rendered();
+  ui.edit('Unsent edits');
+  ui.click('Analyze');
+  await rendered();
+  assert.ok(ui.texts().includes('Provider unavailable'));
+  assert.equal(ui.nodes('textarea')[0].value, 'Unsent edits');
+  assert.deepEqual(ui.calls, [getSaved, post('analyze', { askPage: null })]);
+  ui.click('Analyze');
+  await rendered();
+  assert.equal(ui.nodes('textarea')[0].value, approved.finalEmail);
+  assert.equal(ui.nodes('textarea')[0].readOnly, true);
+  assert.equal(ui.button('Reject'), undefined);
+  ui.click('Analyze');
+  assert.equal(ui.calls.length, 3);
+  assert.deepEqual(ui.copied, []);
+});
+
+test('approval requires a clean plain-text draft and a fresh human topic check after edits', async (t) => {
+  const flagged = structuredClone(original);
+  flagged.trace.proposedAction.creepy_flag = true;
+  const ui = panelFixture(t, { insight: flagged });
+  ui.toggle(true);
+  await rendered();
+  const approve = ui.button('Approve and Copy');
+  assert.ok(ui.texts().some((text) => text.includes('Remove references to reading activity')));
+  assert.equal(approve.disabled, true);
+  for (const invalid of [' ', 'word '.repeat(121), 'x'.repeat(4001), '<b>Hello</b>', 'I SAW   YOU',
+    'You spent 2 minutes here', 'Slide #4', 'You re-opened it', 'You scrolled', 'Page ten']) {
+    ui.edit(invalid);
+    assert.equal(ui.input('checkbox').disabled, true);
+    ui.confirm();
+    ui.click('Approve and Copy');
+    assert.equal(approve.disabled, true);
+  }
+  ui.edit('  topic\n'.repeat(120));
+  assert.ok(ui.texts().includes('120 / 120 words'));
+  assert.equal(approve.disabled, true);
+  ui.confirm();
+  assert.equal(approve.disabled, false);
+  ui.edit('Are you open to a market breakdown?');
+  assert.equal(ui.input('checkbox').checked, false);
+  assert.equal(approve.disabled, true);
+  ui.click('Approve and Copy');
+  assert.deepEqual(ui.calls, [getSaved]);
+});
+
+test('approval posts edited text once, copies only the saved email and locks through reload', async (t) => {
+  const ui = panelFixture(t, { insight: original }, { insight: approved }, { insight: approved });
+  ui.toggle(true);
+  await rendered();
+  ui.edit('  Reviewed message  ');
+  ui.confirm();
+  ui.click('Approve and Copy');
+  ui.click('Approve and Copy');
+  ui.click('Reject');
+  ui.click('Analyze');
+  assert.equal(ui.writeText.mock.callCount(), 0);
+  assert.deepEqual(ui.calls, [getSaved, post('decision', {
+    insightId, decision: 'approved', version: 'original', email: 'Reviewed message',
+  })]);
+  await rendered();
+  assert.deepEqual(ui.copied, [approved.finalEmail]);
+  ui.toggle(false);
+  ui.toggle(true);
+  await rendered();
+  assert.equal(ui.button('Approve and Copy'), undefined);
+  assert.equal(ui.button('Reject'), undefined);
+  assert.equal(ui.nodes('textarea')[0].readOnly, true);
+  assert.equal(ui.nodes('textarea')[0].value, approved.finalEmail);
+  assert.deepEqual(ui.copied, [approved.finalEmail]);
+  ui.click('Copy again');
+  await rendered();
+  assert.deepEqual(ui.copied, [approved.finalEmail, approved.finalEmail]);
+  assert.equal(ui.calls.length, 3);
+  assert.deepEqual(ui.calls.at(-1), getSaved);
+});
+
+test('clipboard denial selects the persisted read-only email for manual copying', async (t) => {
+  const ui = panelFixture(t, { insight: original }, { insight: approved });
+  ui.writeText.mock.mockImplementationOnce(async () => { throw new Error('Denied'); });
+  ui.toggle(true);
+  await rendered();
+  ui.confirm();
+  ui.click('Approve and Copy');
+  await rendered();
+  const saved = ui.nodes('textarea')[0];
+  assert.equal(saved.value, approved.finalEmail);
+  assert.equal(saved.readOnly, true);
+  assert.ok(saved.focused && saved.selected);
+  assert.ok(ui.texts().some((text) => text.includes('Copy the selected email manually')));
+  assert.equal(ui.button('Reject'), undefined);
+  assert.equal(ui.writeText.mock.callCount(), 1);
+  ui.click('Copy again');
+  await rendered();
+  assert.deepEqual(ui.copied, [approved.finalEmail]);
+  assert.equal(ui.calls.length, 2);
+});
+
+test('rejection sends no draft, locks across reload and never touches the clipboard', async (t) => {
+  const ui = panelFixture(t, { insight: original }, { insight: rejected }, { insight: rejected });
+  ui.toggle(true);
+  await rendered();
+  ui.edit('You viewed this slide');
+  ui.click('Reject');
+  ui.click('Reject');
+  await rendered();
+  assert.equal(ui.button('Reject'), undefined);
+  ui.toggle(false);
+  ui.toggle(true);
+  await rendered();
+  assert.ok(ui.texts().includes('Rejected. This decision is locked.'));
+  assert.equal(ui.button('Approve and Copy'), undefined);
+  assert.equal(ui.button('Copy again'), undefined);
+  assert.equal(ui.nodes('textarea').length, 0);
+  assert.deepEqual(ui.calls, [getSaved, post('decision', { insightId, decision: 'rejected' }), getSaved]);
+  assert.equal(ui.writeText.mock.callCount(), 0);
+});
+
+test('a failed decision or invalid final email keeps edits and cannot copy', async (t) => {
+  const ui = panelFixture(t, { insight: original }, failed(422, 'Edit this draft.'), { insight: { ...approved, finalEmail: 42 } });
+  ui.toggle(true);
+  await rendered();
+  ui.edit('A topic for discussion');
+  ui.confirm();
+  ui.click('Approve and Copy');
+  await rendered();
+  assert.ok(ui.texts().includes('Edit this draft.'));
+  assert.equal(ui.nodes('textarea')[0].value, 'A topic for discussion');
+  ui.click('Approve and Copy');
+  await rendered();
+  assert.ok(ui.texts().some((text) => text.includes('Unexpected response')));
+  assert.equal(ui.writeText.mock.callCount(), 0);
+  assert.equal(ui.calls.length, 3);
+});
+
+test('409 reloads the winning decision without copying or resubmitting', async (t) => {
+  const ui = panelFixture(t, { insight: original }, failed(409, 'Locked'), { insight: approved });
+  ui.toggle(true);
+  await rendered();
+  ui.confirm();
+  ui.click('Approve and Copy');
+  await rendered();
+  assert.deepEqual(ui.calls.map((call) => call.method), ['GET', 'POST', 'GET']);
+  assert.deepEqual(ui.calls.at(-1), getSaved);
+  assert.ok(ui.texts().includes('The session changed. Saved analysis reloaded.'));
+  assert.equal(ui.nodes('textarea')[0].value, approved.finalEmail);
+  assert.equal(ui.nodes('textarea')[0].readOnly, true);
+  assert.equal(ui.button('Reject'), undefined);
+  assert.equal(ui.writeText.mock.callCount(), 0);
+});
+
+test('a failed conflict reload blocks stale writes until a successful GET retry', async (t) => {
+  const ui = panelFixture(t, { insight: original }, failed(409, 'Locked'), failed(503, 'Offline'), { insight: rejected });
+  ui.toggle(true);
+  await rendered();
+  ui.click('Reject');
+  await rendered();
+  assert.ok(ui.texts().includes('Offline'));
+  assert.ok(!ui.texts().includes('Saving decision…'));
+  assert.equal(ui.nodes('fieldset')[0].disabled, true);
+  ui.click('Reject');
+  ui.click('Analyze');
+  assert.equal(ui.calls.length, 3);
+  ui.click('Retry loading');
+  await rendered();
+  assert.equal(ui.button('Reject'), undefined);
+  assert.deepEqual(ui.calls.slice(2), [getSaved, getSaved]);
+  assert.equal(ui.writeText.mock.callCount(), 0);
 });
