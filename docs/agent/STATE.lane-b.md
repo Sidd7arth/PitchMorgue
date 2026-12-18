@@ -1,7 +1,7 @@
 # Lane B · Product surface
 
 ## Current status
-Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified. B8 merged in PR #14 at 8b67ded. B9 ec3a88f merged in PR #16 at 876549c. Founder Inbox B10 merged in PR #22 at 4dd1263. B11 d22f66d and B12 are complete on Lane B.
+Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified. B8 merged in PR #14 at 8b67ded. B9 ec3a88f merged in PR #16 at 876549c. Founder Inbox B10 merged in PR #22 at 4dd1263. B11 merged in PR #23 at 9c17c2b. B12 and B13 are complete on Lane B.
 
 ## Completed tasks
 - S0 | Frozen v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | Confirmed 10363fc is an ancestor of origin/main. Compared all three fixtures with the contract.
@@ -20,7 +20,6 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 - S3 | Lane B seeded dashboard, metadata, ranked Review and session controls | B3 4d3738f, B6 3720112 | Both typechecks and 101 tests passed. Isolated Chrome with a temporary B3 seed and real HTTP routes verified Partner / Seed VC / Angel order, four readings on three links, label-only and recipient POSTs, owner-only recipient display, public metadata and PDF access, Enter/Space focus and layout from 320 to 1160 px.
 - S3 checks | A fifth reading with a duplicate label preserved the original Angel draft on refresh. Approval and rejection each removed Angel from the priorities. A failed refresh kept edits and a delayed report could not restore old priorities. Revoking the other ranked links hid the list and kept all visits. No Analyze or Reconsider calls and zero new dependencies.
 - S3 confirmed | Fresh origin/main ca4f481 | Verified both STATE entries and ancestry of A6 demo cf8dffb, A6r 1e5427e, B3 through B6 including B4p and B5r, and B6 evidence 43fd5a9. PR #11 ab86c94 brought in A6. PR #12 added A7 evidence 1d01d73 and HTTP regression 35db734. Both typechecks and the 105-test baseline passed.
-
 ## B7 · Dec 17, 2026
 - S4 | Lane B combined dashboard rehearsal and reproducible shot list | ca4f481 browser run, f4d6c6c regression and docs/agent/DEMO.md | Both typechecks and 106 tests passed with Node 22.16.0. No new dependencies. Lane A's live Groq A7 evidence is merged in PR #12.
 - Chrome used isolated Northstar Pantry seeds, real HTTP claim and SQLite, and injected provider replies. Partner, Seed VC and Angel in order with ask 10. Three PLAN, three ACT and one revised ACT. Identical repeats added no calls. Verified 1, 1, 2 and 2 quotes respectively including Angel revision. No automatic analysis or reconsideration.
@@ -28,7 +27,6 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 
 - S4 | Lane B live browser rehearsal | e238a59 on ca4f481 | Headless Chrome, fresh B3 seed, real HTTP claim, Groq openai/gpt-oss-120b with no fallback or model mocks. All seven calls succeeded with 8,032 reported tokens. Partner, Seed VC, Angel and the Angel revision had 2, 2, 1 and 1 verified quotes. All Analyze repeats and the identical revision were cached. No automatic inference.
 - Live checks | Approved the edited Angel revision, verified exact native paste and selected manual fallback on simulated denial, rejected Seed VC without copy and retained both locks on reload and restart. Repeat claim and foreign owner returned 404, duplicate decision 409. See DEMO.md for measurements and unsupported inferences about the timing of Mira's question and her intent.
-
 ## B8 · Dec 17, 2026
 - S4 | Combined backend and browser integration | PR #12 ca4f481 and PR #13 2158361 | Both producer records present on origin/main. Confirmed ancestry of 35db734, 1d01d73, f4d6c6c, f2bf055 and 29262ea. Ranked visits, live Analyze and Reconsider, cache, quote checks, version choice, edit and copy, reject, restart and owner isolation passed.
 - B8 | README.md and docs/agent/DEMO.md | Public clone of 2158361 on this machine, Node 22.16.0 and npm 10.9.2. npm ci, both typechecks, all 106 tests and the separate 14 demo tests passed. No dependencies added. Seeded the isolated demo from the example settings. Verified claim 200, second claim 404 and four visits ranked Partner / Seed VC / Angel after restart with demo disabled.
@@ -40,7 +38,6 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 ## Submission audit · Dec 17, 2026
 - Public main 876549c includes PRs #15 and #16. Node 22.16.0, npm ci, both typechecks, 106 tests and npm audit passed with pdfjs-dist 6.2.108. Anonymous clean clone passed all 14 demo tests, claim, ranking and restart. All 21 local documentation links checked on main resolved. Lane A recorded second-machine verification.
 - Next, time the matched review in DEMO.md, verify development disclosures including Copilot's merge assistance, publish the 2:03 walkthrough and complete the English Devpost entry. See TASKS.lane-b.md.
-
 ## Founder Inbox · B10 · Dec 17, 2026
 - Fast-forwarded to 9fb8175. PR #17 corrected PDF.js guidance. PR #20 at 08f2631 aligned edited-draft warnings. PR #21 includes Lane A cd8f9a0 with cache v4 and personalized follow-ups. No wire changes. Baseline 112 passing.
 - B10 | Owner palette and navigation, inline art, four-step empty state, deck links and private upload. Used Theme 01 from Founder-inbox.png and PitchMorgue-themes.html. Use these dashboard references for B11. No demo discovery API exists. Link to the setup guide only.
@@ -50,8 +47,11 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 - Synced to 4dd1263. Theme 01 dashboard puts the server-ranked queue next to a single selected reading above collapsible analytics and share settings. Initial selection and switching load saved insights by reading ID. Recipient metadata remains in share settings because report sessions provide link labels only.
 - Both typechecks and 114 tests passed, including the 55 UI and demo checks. Chrome with fictional data and injected model replies checked nine widths from 320 to 1440 px, pre-analysis selection, independent panel state, refresh, locked rejection, ranked revocation, metrics, empty deck, sharing and deletion. Desktop and mobile screenshots are outside Git.
 ## Founder Inbox · B12 · Dec 18, 2026
-- B12 | Theme 01 Analyze with AI card, ask help and disclosure, real pending and cache feedback, compact short-deck chart, expandable slide sources, quote checks, tentative diagnosis and separate slide suggestion. Existing API, revision and decision behavior preserved.
-- Checks | 114 tests and both typechecks. Chrome with fictional data and injected provider replies at nine widths from 320 to 1440 px. Verified validation, provider failure and retry, reduced-motion pending state, the 45 s bar on slide 4, caching, draft retention and locked reload. B13 is pending.
+- B12 1b2f4e7 | Theme 01 Analyze with AI card, ask help and disclosure, real pending and cache feedback, compact short-deck chart, expandable slide sources, quote checks, tentative diagnosis and separate slide suggestion. Existing API, revision and decision behavior preserved.
+- Checks | 114 tests and both typechecks. Chrome with fictional data and injected provider replies at nine widths from 320 to 1440 px. Verified validation, provider failure and retry, reduced-motion pending state, the 45 s bar on slide 4, caching, draft retention and locked reload.
+## Founder Inbox · B13 · Dec 18, 2026
+- Synced 9c17c2b into the published lane with B12 preserved. B13 adds the founder context editor, side-by-side comparison, summaries of actual changes, explicit draft selection and a dedicated decision area. Existing thresholds, API and lock rules remain.
+- Both typechecks and 115 tests passed, with 56 targeted UI and demo checks. Isolated Chrome with injected replies checked seven widths from 320 to 1440 px, validation, cancel, retry, comparison focus, separate drafts, confirmation reset, clipboard fallback, reload and rejection. Screenshots are outside Git.
 
 ## How to run/test
 Follow README.md and docs/agent/DEMO.md. npm ci then npm test. Use node --experimental-strip-types --test test/agent-demo.test.js for the 14 demo checks. Use ask slide 10.

@@ -159,36 +159,41 @@ function draftWarning(email, words, action) {
   return '';
 }
 
-/** @param {Reconsider} reconsider */
-function disagreement(reconsider) {
-  const area = el('div', 'agent-review');
-  const open = button('Disagree / Add context', 'secondary');
-  area.append(open);
+/** @param {string} insightId @param {Reconsider} reconsider */
+function disagreement(insightId, reconsider) {
+  const area = el('div', 'agent-review agent-disagreement');
+  const invitation = el('p', 'agent-note', 'Add context the reading activity cannot capture.');
+  const open = button('Disagree / Add context', 'secondary agent-disagree');
+  area.append(invitation, open);
   open.addEventListener('click', () => {
     const disclosure = el('p', 'agent-note',
       'Reconsider sends your context, the original diagnosis and session inputs to the configured AI provider. Your note will be stored with the revision. Avoid confidential details. You can add one revision.');
+    disclosure.id = 'context-disclosure-' + insightId;
     const label = el('label', 'agent-label', 'What might explain this visit?');
-    const note = el('textarea', 'field agent-draft');
+    const note = el('textarea', 'field agent-draft agent-context-input');
     note.rows = 4;
     label.append(note);
-    const count = el('p', 'agent-note');
+    const count = el('p', 'agent-note agent-counter');
+    count.id = 'context-count-' + insightId;
+    note.setAttribute('aria-describedby', disclosure.id + ' ' + count.id);
     const actions = el('div', 'agent-actions');
     const submit = button('Reconsider');
     const cancel = button('Cancel', 'secondary');
-    const feedback = el('p', 'agent-note');
+    const feedback = el('p', 'agent-note agent-context-feedback');
     feedback.setAttribute('role', 'status');
     actions.append(submit, cancel);
-    area.replaceChildren(disclosure, label, count, actions, feedback);
+    area.replaceChildren(label, count, disclosure, actions, feedback);
 
     function validate() {
       const length = note.value.trim().length;
       submit.disabled = length < 1 || length > 500;
       count.textContent = length ? `${length} / 500 characters` : 'Enter 1–500 characters.';
-      count.className = length > 500 ? 'agent-warning' : 'agent-note';
+      count.className = length > 500 ? 'agent-warning agent-counter' : 'agent-note agent-counter';
+      note.setAttribute('aria-invalid', String(length > 500));
     }
     note.addEventListener('input', validate);
     cancel.addEventListener('click', () => {
-      area.replaceChildren(open);
+      area.replaceChildren(invitation, open);
       open.focus();
     });
     submit.addEventListener('click', () => {
@@ -214,7 +219,7 @@ function appendSuggestion(block, { slideFix }) {
 
 /** @param {HTMLElement} parent @param {string} heading */
 function comparisonColumn(parent, heading) {
-  const column = el('div', 'agent-version');
+  const column = el('div', 'agent-version' + (heading === 'Revised' ? ' agent-version-revised' : ''));
   column.append(el('h4', '', heading));
   parent.append(column);
   return column;
@@ -228,7 +233,8 @@ function comparisonColumn(parent, heading) {
 function pendingAction(insight, edits, decide) {
   const block = section('Proposed Action');
   const comparison = el('div', 'agent-comparison');
-  const controls = el('div', 'agent-review');
+  const controls = el('div', 'agent-review agent-decision');
+  const reviewHint = el('p', 'agent-note', 'Review the draft before copying it.');
   const check = el('input');
   check.type = 'checkbox';
   const confirm = el('label', 'agent-check');
@@ -238,7 +244,7 @@ function pendingAction(insight, edits, decide) {
   const approve = button('Approve and Copy');
   const reject = button('Reject', 'secondary danger');
   actions.append(approve, reject);
-  controls.append(confirm, actions);
+  controls.append(el('p', 'agent-label', 'Founder review'), reviewHint, confirm, actions);
 
   /** @type {Version | null} */
   let selected = insight.revision ? null : 'original';
@@ -248,6 +254,8 @@ function pendingAction(insight, edits, decide) {
     const email = selected && drafts.get(selected)?.();
     const draftName = insight.revision && selected ? selected + ' email' : 'email';
     confirmation.textContent = `I checked that the ${draftName} covers deck topics only and makes no claims about reading activity.`;
+    reviewHint.textContent = !selected ? 'Choose a draft to approve. Reject applies to both drafts.'
+      : `Check the ${draftName} before copying it.`;
     check.disabled = !email;
     approve.disabled = !check.checked || !email;
     return email;
@@ -260,11 +268,14 @@ function pendingAction(insight, edits, decide) {
     appendSuggestion(column, action);
     const editor = el('div', 'agent-review');
     const label = el('label', 'agent-label', insight.revision ? name + ' follow-up draft' : 'Follow-up draft');
-    const draft = el('textarea', 'field agent-draft', edits[version] ?? action.email);
-    draft.rows = 10;
+    const draft = el('textarea', 'field agent-draft agent-email-draft', edits[version] ?? action.email);
+    draft.rows = 5;
     label.append(draft);
-    const count = el('p', 'agent-note');
+    const count = el('p', 'agent-note agent-counter');
     const warning = el('p', 'agent-warning');
+    count.id = `draft-count-${insight.id}-${version}`;
+    warning.id = `draft-warning-${insight.id}-${version}`;
+    draft.setAttribute('aria-describedby', count.id + ' ' + warning.id);
     warning.setAttribute('role', 'status');
     editor.append(label, count, warning);
     column.append(editor);
@@ -276,6 +287,7 @@ function pendingAction(insight, edits, decide) {
       const problem = draftWarning(email, words, action);
       warning.textContent = problem;
       warning.hidden = !problem;
+      draft.setAttribute('aria-invalid', String(!!problem));
       return problem ? null : email;
     }
     drafts.set(version, validateDraft);
@@ -306,7 +318,7 @@ function pendingAction(insight, edits, decide) {
   addDraft('original', insight.trace.proposedAction);
   if (insight.revision) {
     addDraft('revised', insight.revision.trace.proposedAction);
-    block.append(el('p', 'agent-note', 'Choose one draft to approve. Reject applies to both versions.'), comparison);
+    block.append(comparison);
   }
   block.append(controls);
   check.addEventListener('change', validate);
@@ -321,10 +333,10 @@ function pendingAction(insight, edits, decide) {
 
 /** @param {string} email @param {WriteText} writeText */
 function approvedEmail(email, writeText) {
-  const editor = el('div', 'agent-review');
+  const editor = el('div', 'agent-review agent-decision agent-decision-locked');
   const label = el('label', 'agent-label', 'Approved email');
   const saved = el('textarea', 'field agent-draft', email);
-  saved.rows = 10;
+  saved.rows = 5;
   saved.readOnly = true;
   label.append(saved);
   const again = button('Copy again', 'secondary');
@@ -370,7 +382,7 @@ function lockedAction(insight, approved) {
   } else {
     appendSuggestion(block, insight.trace.proposedAction);
   }
-  block.append(approved ?? el('p', 'agent-note', 'Rejected. This decision is locked.'));
+  block.append(approved ?? el('p', 'agent-note agent-decision agent-decision-locked', 'Rejected. This decision is locked.'));
   return block;
 }
 
@@ -383,9 +395,23 @@ function renderInsight(insight, action, reconsider) {
   const sources = el('div', 'agent-source-column');
   sources.append(observedTelemetry(trace.telemetry), slideContent(trace));
   action.className += ' agent-wide';
+  let comparisonHeading;
   if (revision) {
     const context = el('div', 'agent-context');
     context.append(el('strong', '', 'Founder context'), el('p', '', revision.context));
+    comparisonHeading = el('p', 'agent-comparison-heading', 'Compare original and revised assessments');
+    comparisonHeading.tabIndex = -1;
+    const changes = [];
+    const revised = revision.trace;
+    if (trace.diagnosis.intent !== revised.diagnosis.intent) changes.push('Interpretation changed');
+    if (trace.proposedAction.email !== revised.proposedAction.email) changes.push('Follow-up draft changed');
+    const originalFix = trace.proposedAction.slideFix;
+    const revisedFix = revised.proposedAction.slideFix;
+    if (originalFix?.page !== revisedFix?.page || originalFix?.text !== revisedFix?.text) {
+      changes.push('Slide suggestion changed');
+    }
+    const summary = el('p', 'agent-note', changes.join(' · '));
+    summary.hidden = !changes.length;
     const comparison = el('div', 'agent-comparison');
     for (const [name, snapshot] of /** @type {const} */ ([['Original', insight], ['Revised', revision]])) {
       const column = comparisonColumn(comparison, name);
@@ -393,12 +419,12 @@ function renderInsight(insight, action, reconsider) {
       column.append(el('p', 'agent-note', `${displayTime.format(snapshot.createdAt)} · ${model} via ${provider}`));
       appendDiagnosis(column, snapshot.trace);
     }
-    diagnosis.append(context, comparison);
+    diagnosis.append(context, comparisonHeading, summary, comparison);
     sources.className += ' agent-wide';
     diagnosis.className += ' agent-wide';
   } else {
     appendDiagnosis(diagnosis, trace);
-    if (insight.status === 'pending') diagnosis.append(disagreement(reconsider));
+    if (insight.status === 'pending') diagnosis.append(disagreement(insight.id, reconsider));
   }
   const version = revision ? 'Original' : 'Saved';
   const record = el('header', 'agent-analysis-record');
@@ -406,7 +432,7 @@ function renderInsight(insight, action, reconsider) {
     el('span', 'agent-note', `${trace.model} via ${trace.provider}`));
   article.append(record, sources, diagnosis, action,
     el('footer', '', `AI suggestion only. Nothing is sent or changed automatically. Model: ${trace.model} via ${trace.provider}.`));
-  return article;
+  return { article, comparisonHeading };
 }
 
 /**
@@ -457,8 +483,8 @@ export function createTracePanel(session, client, {
   let busy = false;
   let needsReload = true;
 
-  /** @param {Insight | null} insight */
-  function show(insight) {
+  /** @param {Insight | null} insight @param {boolean} [focusComparison] */
+  function show(insight, focusComparison = false) {
     const locked = insight !== null && insight.status !== 'pending';
     const max = pages ?? insight?.trace.telemetry.pages;
     if (max) ask.max = String(max);
@@ -478,19 +504,21 @@ export function createTracePanel(session, client, {
     const approved = insight.status === 'approved' && insight.finalEmail
       ? approvedEmail(insight.finalEmail, writeText) : null;
     const action = locked ? lockedAction(insight, approved?.editor) : pendingAction(insight, nextEdits, decide);
-    content.replaceChildren(renderInsight(insight, action, reconsider));
+    const { article, comparisonHeading } = renderInsight(insight, action, reconsider);
+    content.replaceChildren(article);
     edits = nextEdits;
     current = insight;
+    if (focusComparison && panel.open && !panel.hidden) comparisonHeading?.focus();
     return approved?.copy;
   }
 
-  /** @param {boolean} conflict */
-  async function readSaved(conflict) {
+  /** @param {boolean} conflict @param {boolean} [focusComparison] */
+  async function readSaved(conflict, focusComparison = false) {
     decisionStatus.textContent = '';
     status.textContent = conflict ? 'The session changed. Reloading saved analysis…' : 'Loading saved analysis…';
     needsReload = true;
     const { insight } = await client.getInsight(session.id);
-    show(insight);
+    show(insight, focusComparison);
     needsReload = false;
     status.textContent = conflict ? 'The session changed. Saved analysis reloaded.'
       : insight ? '' : 'No saved analysis for this session.';
@@ -509,7 +537,7 @@ export function createTracePanel(session, client, {
       await request().catch(async (error) => {
         if (operation === 'load' || !(error instanceof AgentApiError) || error.status !== 409) throw error;
         feedback.textContent = '';
-        await readSaved(true);
+        await readSaved(true, operation === 'reconsider');
       });
     } catch (error) {
       const target = needsReload ? status : feedback;
@@ -549,7 +577,7 @@ export function createTracePanel(session, client, {
     run('reconsider', async () => {
       feedback.textContent = 'Reconsidering…';
       const result = await client.reconsider(session.id, insightId, context);
-      show(result.insight);
+      show(result.insight, true);
       status.textContent = result.cached ? 'Loaded cached revision.' : 'Revision ready for review.';
     }, feedback);
   }

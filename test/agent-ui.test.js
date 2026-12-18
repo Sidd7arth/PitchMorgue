@@ -684,6 +684,8 @@ test('adding context discloses storage and provider use, validates bounds and ca
   assert.ok(ui.texts().includes(original.trace.diagnosis.alternative));
   assert.ok(ui.texts().some((text) => /configured AI provider.*stored.*Avoid confidential/.test(text)));
   assert.ok(ui.nodes('textarea')[0].focused);
+  assert.equal(ui.nodes('textarea')[0].attributes.get('aria-describedby'),
+    `context-disclosure-${insightId} context-count-${insightId}`);
   for (const invalid of ['', '   ', 'x'.repeat(501)]) {
     ui.edit(invalid);
     assert.equal(ui.button('Reconsider').disabled, true);
@@ -693,6 +695,8 @@ test('adding context discloses storage and provider use, validates bounds and ca
     ui.edit(valid);
     assert.equal(ui.button('Reconsider').disabled, false);
   }
+  ui.edit('x'.repeat(501));
+  assert.equal(ui.nodes('textarea')[0].attributes.get('aria-invalid'), 'true');
   ui.click('Cancel');
   assert.ok(ui.button(disagree).focused);
   assert.equal(ui.nodes('textarea')[0].value, 'Keep this edit');
@@ -727,6 +731,8 @@ test('Reconsider posts one trimmed note and compares both traces without losing 
   }
   assert.ok(ui.texts().includes('Founder context'));
   assert.ok(ui.texts().includes(note));
+  assert.ok(ui.nodes('p').some((node) => node.textContent === 'Compare original and revised assessments' && node.focused));
+  assert.ok(ui.texts().includes('Interpretation changed · Follow-up draft changed · Slide suggestion changed'));
   assert.equal(ui.nodes('q').length, 4);
   assert.deepEqual(ui.nodes('textarea').map((node) => node.value),
     ['Keep my original draft', revised.revision.trace.proposedAction.email]);
@@ -735,6 +741,20 @@ test('Reconsider posts one trimmed note and compares both traces without losing 
   ui.click('Approve and Copy');
   assert.equal(ui.calls.length, 2);
   assert.deepEqual(ui.copied, []);
+});
+
+test('a revision with matching content still needs an explicit founder choice', async (t) => {
+  const matching = structuredClone(revised);
+  matching.revision.trace = structuredClone(matching.trace);
+  const ui = await openReview(t, matching);
+  assert.ok(ui.texts().includes('Compare original and revised assessments'));
+  assert.ok(!ui.texts().some((text) => /Interpretation changed|Follow-up draft changed|Slide suggestion changed/.test(text)));
+  assert.deepEqual(ui.nodes('input').filter((node) => node.type === 'radio').map((node) => !!node.checked), [false, false]);
+  assert.ok(ui.texts().includes('Choose a draft to approve. Reject applies to both drafts.'));
+  ui.choose('revised');
+  assert.ok(ui.texts().includes('Check the revised email before copying it.'));
+  assert.equal(ui.button('Approve and Copy').disabled, true);
+  assert.deepEqual(ui.calls, [getSaved]);
 });
 
 test('failed revision keeps both inputs and permits an explicit, cached retry', async (t) => {
