@@ -54,7 +54,7 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 ## Submission audit · Dec 18, 2026
 - Verified B12 1b2f4e7, B13 74b9554 and B14 7d491b4 on main 28635a2. Anonymous npm ci and npm test passed both typechecks and 116 tests on Node 22.16.0. npm audit reported zero vulnerabilities. Full Chrome demo passed at seven widths with injected replies.
 - Pending evidence | No matched time-saving data. README disclosure is absent and the demo link to it is broken. The local 2:03 recording predates Theme 01. The video URL and English Devpost entry remain unverified. See TASKS.lane-b.md.
-## How to run/test
-Follow README.md and docs/agent/DEMO.md. npm ci then npm test. Use node --experimental-strip-types --test test/agent-demo.test.js for the 14 demo checks. Use ask slide 10.
-## Env setup state
-Keep .env ignored and server-only. Use a fresh isolated directory under data/ and disable AGENT_DEMO after claiming. The test suite uses injected model replies. The recording used temporary demo settings without changing the local server configuration.
+## Hosted release · Dec 18, 2026
+- fa0b0ff | Sidd7arth authorized shared backend and infrastructure work. CLI project sidd7arths-projects/pitchmorgue, Node 22, iad1. Separate Neon Free databases and a shared private Blob store. Production https://pitchmorgue.vercel.app. See README for setup and recovery.
+- Clean install, build, both typechecks and 118 tests passed. Four more checks passed on Preview with real Neon and Blob, including a fictional SQLite import and concurrent locks. The 30 MiB browser API transfer matched SHA-256. User data stays local.
+- Live Groq Free and Chrome verified original and revised quotes, approval and copy, rejection, return detection, reload, revocation and owner isolation. QA decks removed. Use explicit --target=preview before --prod. See TASKS.lane-b.md for release details. Local development still uses SQLite and the ignored .env.
