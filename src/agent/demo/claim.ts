@@ -1,3 +1,4 @@
+import { isPostgres } from '../../database.ts';
 import { BlockList, isIP } from 'node:net';
 import { HttpError, json, missing, readJson } from '../../http.ts';
 import type { RouteContext } from '../../http.ts';
@@ -25,7 +26,7 @@ function isLocalHost(host: string | undefined): boolean {
 }
 
 export async function claimDemo({ req, res, db, url, config }: RouteContext): Promise<void> {
-  if (process.env.NODE_ENV !== 'development' || process.env.AGENT_DEMO !== '1' ||
+  if (isPostgres(db) || process.env.NODE_ENV !== 'development' || process.env.AGENT_DEMO !== '1' ||
       req.method !== 'POST' || url.pathname !== '/api/agent/demo/claim' ||
       !isLoopback(req.socket.remoteAddress) || !isLocalHost(req.headers.host)) {
     throw missing();

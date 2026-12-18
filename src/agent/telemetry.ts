@@ -1,12 +1,12 @@
-import type { DatabaseSync } from 'node:sqlite';
+import type { Database } from '../database.ts';
 import { HttpError, missing } from '../http.ts';
 import { readRow } from '../store.ts';
 import type { Telemetry } from './contracts.ts';
 
-export function readTelemetry(
-  db: DatabaseSync, owner: string, deckId: string, readingId: string, askPage: number | null,
-): Telemetry {
-  const row = db.prepare(`
+export async function readTelemetry(
+  db: Database, owner: string, deckId: string, readingId: string, askPage: number | null,
+): Promise<Telemetry> {
+  const row = await db.prepare(`
     SELECT d.pages, r.furthest, r.depth,
       EXISTS (SELECT 1 FROM readings earlier
         WHERE earlier.token = r.token AND earlier.visitor = r.visitor
@@ -24,7 +24,7 @@ export function readTelemetry(
   }
 
   const times = Array<number>(pages).fill(0);
-  const attention = db.prepare(`
+  const attention = await db.prepare(`
     SELECT page, milliseconds FROM attention
     WHERE reading_id = ? AND page BETWEEN 1 AND ? AND milliseconds > 0
   `).all(readingId, pages);

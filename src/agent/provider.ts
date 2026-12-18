@@ -15,7 +15,27 @@ export interface Completion {
 export interface ModelClient {
   readonly model: string;
   readonly providerOrder: readonly Provider[];
-  complete(messages: readonly ChatMessage[]): Promise<Completion>;
+  complete(messages: readonly ChatMessage[], editPage?: number | null): Promise<Completion>;
+}
+
+// Constrain ACT on the deployed model. Quote, context and email checks still run locally.
+function actFormat(page: number | null) {
+  const object = (properties: Record<string, unknown>) => ({
+    type: 'object', additionalProperties: false, properties, required: Object.keys(properties),
+  });
+  const string = { type: 'string' };
+  const schema = object({
+    diagnosis: object({
+      intent: { type: 'string', enum: ['high_interest', 'diligence', 'confused', 'skimming', 'drop_off'] },
+      confidence: { type: 'number' }, rationale: string, alternative: string,
+      evidence: { type: 'array', items: object({ page: { type: 'integer' }, quote: string }) },
+    }),
+    proposedAction: object({
+      email: string,
+      slideFix: page === null ? { type: 'null' } : object({ page: { type: 'integer', enum: [page] }, text: string }),
+    }),
+  });
+  return { type: 'json_schema', json_schema: { name: 'pitch_review', strict: true, schema } };
 }
 
 const unavailable = () => new HttpError(503, 'Model service unavailable. Try again later.');
@@ -87,9 +107,11 @@ export function createModelClient(env: NodeJS.ProcessEnv = process.env, send: ty
   const containsKey = (text: string) => keys.some((key) => key && text.includes(key));
   if (containsKey(model)) throw new HttpError(503, 'Invalid model configuration.');
 
-  async function complete(messages: readonly ChatMessage[]): Promise<Completion> {
-    const body = JSON.stringify({ model, messages, temperature: 0.2 });
+  async function complete(messages: readonly ChatMessage[], editPage?: number | null): Promise<Completion> {
     for (const { provider, base, key } of endpoints) {
+      const format = provider === 'groq' && model === 'openai/gpt-oss-120b' && editPage !== undefined
+        ? actFormat(editPage) : undefined;
+      const body = JSON.stringify({ model, messages, temperature: 0.2, response_format: format });
       const signal = AbortSignal.timeout(30_000);
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (key) headers.Authorization = 'Bearer ' + key;

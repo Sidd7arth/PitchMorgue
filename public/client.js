@@ -38,7 +38,18 @@ function postJson(value) {
 export const listDecks = () => request('/decks');
 
 /** @param {string} title @param {File} file @returns {Promise<Deck>} */
-export function uploadDeck(title, file) {
+export async function uploadDeck(title, file) {
+  if (document.querySelector('meta[name="private-upload"]')) {
+    /** @type {{id: string, key: string, token: string}} */
+    const ticket = await request('/decks/uploads', postJson({ size: file.size, type: 'application/pdf' }));
+    const { sendPdf } = await import('./direct-upload.js');
+    try {
+      await sendPdf(file, ticket);
+    } catch {
+      throw new Error('Private upload failed. Choose the PDF and retry.');
+    }
+    return request('/decks?' + new URLSearchParams({ title }), postJson({ uploadId: ticket.id }));
+  }
   const params = new URLSearchParams({ title });
   return request('/decks?' + params, {
     method: 'POST',

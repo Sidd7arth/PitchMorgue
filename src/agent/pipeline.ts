@@ -42,7 +42,9 @@ async function interpret(
   client: ModelClient, observation: Observation, bodies: readonly string[], recipient: Recipient,
   challenge?: Challenge,
 ): Promise<Trace> {
-  const { content, provider, model } = await client.complete(actMessages(observation, recipient, challenge));
+  const { content, provider, model } = await client.complete(
+    actMessages(observation, recipient, challenge), observation.telemetry.dropOffPage,
+  );
   const result = verifyAct(content, observation, bodies);
   return { ...observation, ...result, provider, model };
 }

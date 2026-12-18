@@ -32,8 +32,9 @@ Use the [official requirements](https://ai-agents-founders-hetic-26.devpost.com/
 - [ ] Complete the English Devpost entry, verify judge access to the links and confirm submission. Never publish credentials.
 - [ ] YouTube or Vimeo video ≤3 minutes showing a complete run, evidence review and a founder decision. Show why the founder edits or rejects a suggestion.
 - [x] Architecture diagram in README covering owner checks, SQLite, PLAN, slide lookup, ACT, verification and human review.
-- [x] AI Disclosure Statement covering each tool, model, provider, role, plan and estimated calls or tokens per run. Ranking costs zero calls, normal analysis two, optional revision one more before retries. Include Codex development assistance separately from runtime inference. Report cache hits and retry behavior accurately.
-- [x] Time-Saved Report and Human Judgment evidence per B8. Responsible AI section covering data, privacy, bias, limitations and failure cases. Declare reused components.
+- [ ] AI Disclosure Statement covering each tool, model, provider, role, plan and estimated calls or tokens per run. Ranking costs zero calls, normal analysis two, optional revision one more before retries. Include Codex development assistance separately from runtime inference. Report cache hits and retry behavior accurately.
+- [ ] Time-Saved Report with measured or reasonably estimated matched savings. The protocol is documented and the time saved remains unmeasured.
+- [x] Human Judgment, Responsible AI and reused component documentation.
 
 ### B8 verification · Dec 17, 2026
 
@@ -46,5 +47,16 @@ A 2:03 captioned MP4 was checked locally outside Git. Publication and the Englis
 B9 merged in PR #16 at 876549c. PR #15 contains the PDF.js patch. A clean public clone passed the fictional demo checks after the merge.
 
 - [ ] Record matched manual and assisted times through review using the [timing protocol](DEMO.md#time-saved-report). The current report has zero pairs. Do not substitute request latency or the recording length.
-- [ ] Confirm development tools and plans, including Copilot's assistance on the branch merge. Preserve the AI Disclosure Statement and its link from DEMO.md.
+- [ ] Confirm development tools and plans, including Copilot’s assistance on the branch merge. Provide the disclosure in the submission and link to the published location from DEMO.md.
 - [x] Coordinate the stale PDF.js references with [PR #17](https://github.com/Sidd7arth/PitchMorgue/pull/17). Lane B owns the README and Lane A owns the agent map.
+
+### Final release audit · Dec 18, 2026
+
+PR #24 merged B12 through B14 at 28635a2. An anonymous clean install passed both typechecks and all 116 tests. npm audit reported zero vulnerabilities. The full Theme 01 workflow passed in Chrome at seven widths using injected replies. The 2:03 local recording is from the previous interface. Its YouTube or Vimeo link and the English Devpost submission remain unverified. The current README omits the disclosure and the demo guide still links to that missing section. Complete the open evidence and publication items above before the official cutoff.
+
+### Hosted deployment · Dec 18, 2026
+
+- [x] Deploy shared Node API, private PDFs, PostgreSQL, real Groq Free and existing UI. Release fa0b0ff, [production](https://pitchmorgue.vercel.app), [protected Preview](https://pitchmorgue-qpo2ugin0-sidd7arths-projects.vercel.app). CLI-linked project under sidd7arths-projects. No main merge.
+- [x] Applied migration 001 separately to Neon Preview and Production. Tested repeat runs, fictional read-only SQLite import, SHA-256, cascades, private access, cross-owner denial, concurrent dwell and competing decisions. Four hosted checks and 118 local tests passed. Clean install, npm audit, both typechecks and static build passed.
+- [x] Chrome and live Groq verified upload, sharing, PDF.js, activity, quoted evidence, challenge, revision, edit and copy, reload locks, return visit, rejection, revocation and cleanup. Preview checked a 30 MiB byte-for-byte round trip. No QA decks, blobs, outstanding tickets or locks remained. User requested no import of local data.
+- Release notes | The CLI initially targeted Production before Preview and the first API build failed on TypeScript paths. Explicit Preview targeting, extension rewriting and including PDF.js native canvas files fixed the build and empty excerpts. Strict Groq ACT formatting addressed malformed revision responses. Final browser runs passed with no console errors. Preview test authorization was revoked. Keep deployments trusted because Preview and Production share a private Blob store and Free inference quota.

@@ -31,7 +31,7 @@ export async function agentRoute(context: RouteContext): Promise<void> {
   const scope = { owner: currentOwner(req, res), deckId, readingId };
   try {
     if (req.method === 'GET' && path.length === 5) {
-      return json(res, { insight: getInsight(db, scope) });
+      return json(res, { insight: await getInsight(db, scope) });
     }
     if (req.method !== 'POST' || path.length !== 6) throw missing();
     if (action === 'analyze') {
@@ -51,7 +51,7 @@ export async function agentRoute(context: RouteContext): Promise<void> {
     }
     if (action === 'decision') {
       const decision = parseDecision(await readJson(req));
-      return json(res, { insight: decide(db, scope, decision) });
+      return json(res, { insight: await decide(db, scope, decision) });
     }
     throw missing();
   } catch (error) {

@@ -1,7 +1,7 @@
 # Lane B · Product surface
 
 ## Current status
-Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified. B8 merged in PR #14 at 8b67ded. B9 ec3a88f merged in PR #16 at 876549c. Founder Inbox B10 merged in PR #22 at 4dd1263. B11 merged in PR #23 at 9c17c2b. B12 through B14 are complete on Lane B.
+Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified. B8 merged in PR #14 at 8b67ded. B9 ec3a88f merged in PR #16 at 876549c. Founder Inbox B10 merged in PR #22 at 4dd1263. B11 merged in PR #23 at 9c17c2b. B12 through B14 merged in PR #24 at 28635a2.
 ## Completed tasks
 - S0 | Frozen v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | Confirmed 10363fc is an ancestor of origin/main. Compared all three fixtures with the contract.
 - S1 | Schema, revision types, recipient metadata, reading IDs and ranked priorities | PR #2 merged at 5ce3616 | Confirmed b7f65ca ancestry and Lane A evidence for A1, A2 and A2p. Merged baseline passed both typechecks and 51 tests.
@@ -51,9 +51,10 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 ## Founder Inbox · B14 · Dec 18, 2026
 - Verified Theme 01 at seven widths from 320 to 1440 px. Injected replies through the full Chrome demo: seven transport requests, cached repeats, verified quotes, founder context, edited revised approval and native copy, rejection, clipboard fallback, shared viewer and persistence after restart.
 - Local error resolved by restarting the existing loopback server with its ignored .env. The panel and DEMO.md give the launch command on missing provider settings. Both typechecks and 116 tests passed, with 57 targeted checks. No live provider requests.
-
-## How to run/test
-Follow README.md and docs/agent/DEMO.md. npm ci then npm test. Use node --experimental-strip-types --test test/agent-demo.test.js for the 14 demo checks. Use ask slide 10.
-
-## Env setup state
-Keep .env ignored and server-only. Use a fresh isolated directory under data/ and disable AGENT_DEMO after claiming. The test suite uses injected model replies. The recording used temporary demo settings without changing the local server configuration.
+## Submission audit · Dec 18, 2026
+- Verified B12 1b2f4e7, B13 74b9554 and B14 7d491b4 on main 28635a2. Anonymous npm ci and npm test passed both typechecks and 116 tests on Node 22.16.0. npm audit reported zero vulnerabilities. Full Chrome demo passed at seven widths with injected replies.
+- Pending evidence | No matched time-saving data. README disclosure is absent and the demo link to it is broken. The local 2:03 recording predates Theme 01. The video URL and English Devpost entry remain unverified. See TASKS.lane-b.md.
+## Hosted release · Dec 18, 2026
+- fa0b0ff | Sidd7arth authorized shared backend and infrastructure work. CLI project sidd7arths-projects/pitchmorgue, Node 22, iad1. Separate Neon Free databases and a shared private Blob store. Production https://pitchmorgue.vercel.app. See README for setup and recovery.
+- Clean install, build, both typechecks and 118 tests passed. Four more checks passed on Preview with real Neon and Blob, including a fictional SQLite import and concurrent locks. The 30 MiB browser API transfer matched SHA-256. User data stays local.
+- Live Groq Free and Chrome verified original and revised quotes, approval and copy, rejection, return detection, reload, revocation and owner isolation. QA decks removed. Use explicit --target=preview before --prod. See TASKS.lane-b.md for release details. Local development still uses SQLite and the ignored .env.
