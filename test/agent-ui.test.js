@@ -156,7 +156,7 @@ test('network and invalid server responses fail safely without retries or cross-
 class TestElement extends EventTarget {
   children = [];
   attributes = new Map();
-  textContent = '';
+  text = '';
 
   constructor(tag) {
     super();
@@ -164,6 +164,11 @@ class TestElement extends EventTarget {
   }
 
   setAttribute(name, value) { this.attributes.set(name, value); }
+  get textContent() { return this.text; }
+  set textContent(value) {
+    this.text = value;
+    this.children = [];
+  }
   get value() { return this.currentValue ?? this.textContent; }
   set value(value) { this.currentValue = value; }
   reportValidity() {
@@ -172,7 +177,10 @@ class TestElement extends EventTarget {
   focus() { this.focused = true; }
   select() { this.selected = true; }
   append(...nodes) { this.children.push(...nodes); }
-  replaceChildren(...nodes) { this.children = nodes; }
+  replaceChildren(...nodes) {
+    this.text = '';
+    this.children = nodes;
+  }
   set innerHTML(value) { throw new Error('UI content must use textContent'); }
 }
 
@@ -502,6 +510,7 @@ test('a failed Analyze retains the draft and blank ask, with no implicit retry o
   await rendered();
   assert.ok(ui.texts().includes('Provider unavailable'));
   assert.ok(ui.nodes('p').some((node) => node.className === 'agent-status agent-error'));
+  assert.equal(ui.nodes('code').length, 0);
   assert.equal(ui.nodes('textarea')[0].value, 'Unsent edits');
   assert.deepEqual(ui.calls, [getSaved, post('analyze', { askPage: null })]);
   ui.click('Analyze with AI');
@@ -512,6 +521,22 @@ test('a failed Analyze retains the draft and blank ask, with no implicit retry o
   ui.click('Analyze with AI');
   assert.equal(ui.calls.length, 3);
   assert.deepEqual(ui.copied, []);
+});
+
+test('a missing model shows the local launch command and clears it after an explicit retry', async (t) => {
+  const ui = panelFixture(t, { insight: null }, failed(503, 'Configure LLM_MODEL on the server.'),
+    { insight: original, cached: false });
+  ui.toggle(true);
+  await rendered();
+  assert.equal(ui.nodes('code').length, 0);
+  ui.click('Analyze with AI');
+  await rendered();
+  assert.equal(ui.nodes('code')[0].textContent, 'node --env-file=.env --experimental-strip-types server.ts');
+  assert.deepEqual(ui.calls, [getSaved, post('analyze', { askPage: null })]);
+  ui.click('Analyze with AI');
+  await rendered();
+  assert.equal(ui.nodes('code').length, 0);
+  assert.deepEqual(ui.calls, [getSaved, post('analyze', { askPage: null }), post('analyze', { askPage: null })]);
 });
 
 test('approval requires a clean plain-text draft and a fresh human topic check after edits', async (t) => {

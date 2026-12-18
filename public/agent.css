@@ -179,6 +179,8 @@
   color: var(--warning, #884413); background: var(--warning-bg, #ffead4);
   border-radius: 8px; margin-bottom: .75rem; padding: .625rem .75rem;
 }
+.agent-config-help, .agent-config-help code { display: block; margin-top: .375rem; }
+.agent-config-help code { overflow-wrap: anywhere; }
 .agent-status.agent-analyzing:not(:empty) {
   display: flex; align-items: center; gap: .5rem; font-weight: 650; color: var(--green);
 }

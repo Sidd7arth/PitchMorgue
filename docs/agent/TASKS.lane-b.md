@@ -22,7 +22,7 @@ One task per session before the 22:00 IST freeze. Keep the existing API, owner c
 - [x] **B11 · Founder Inbox dashboard** — public/deck.js, public/agent-priority.js, public/workspace.css, public/agent.css and UI tests. Server-ranked queue and selected reading precede detailed analytics. Share controls, refresh, reading identity and metrics verified.
 - [x] **B12 · AI analysis** — public/agent-panel.js, public/agent.css and UI tests. Verified explicit Analyze with AI, disclosure, ask validation, pending and saved states, all four trace sections, evidence, uncertainty and slide suggestions.
 - [x] **B13 · disagreement and founder review** — public/agent-panel.js, public/agent.css and UI tests. Verified context and comparison, independent edits, explicit draft choice, warnings, approval, clipboard fallback, rejection and locks.
-- [ ] **B14 · responsive verification and rehearsal** — Lane B public styles and UI/demo tests. Check 1440, 1280, 1024, 768, 390 and 375 px, keyboard and reduced motion. Rehearse the fictional workflow with injected replies. Use a live provider only with separate authorization.
+- [x] **B14 · responsive verification and rehearsal** — verified Theme 01 at 1440, 1280, 1024, 768, 390, 375 and 320 px, with keyboard and reduced motion. Rehearsed the complete fictional workflow with injected replies and verified recovery guidance for missing server configuration.
 
 ## B8 submission checklist
 

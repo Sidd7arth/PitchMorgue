@@ -543,6 +543,13 @@ export function createTracePanel(session, client, {
       const target = needsReload ? status : feedback;
       target.textContent = error instanceof AgentApiError ? error.message : 'Unable to complete the request. Try again.';
       if (target === status) status.className = 'agent-status agent-error';
+      if ((operation === 'analyze' || operation === 'reconsider') && error instanceof AgentApiError &&
+          error.status === 503 && /^Configure (?:LLM_MODEL|LLM_PROVIDER|GROQ_API_KEY|GEMINI_API_KEY|OLLAMA_BASE_URL) on the server\.$/.test(error.message)) {
+        const help = el('span', 'agent-config-help');
+        help.append(el('span', '', 'For a local checkout, check the setting in your ignored .env file, then restart from the repository root.'),
+          el('code', '', 'node --env-file=.env --experimental-strip-types server.ts'));
+        target.append(help);
+      }
       retry.hidden = !needsReload;
     } finally {
       busy = false;
