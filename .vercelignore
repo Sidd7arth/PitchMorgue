@@ -1,0 +1,16 @@
+.env*
+.vercel
+.git
+data
+*.sqlite*
+*.log
+*.pdf
+*.mp4
+node_modules
+dist
+coverage
+test
+checks
+docs
+AGENTS.md
+README.md

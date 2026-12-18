@@ -4,14 +4,9 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decksRoute } from './decks.ts';
-import { linksRoute } from './links.ts';
-import { readerRoute } from './reader-access.ts';
-import { readingsRoute } from './telemetry.ts';
-import { reportRoute } from './reports.ts';
-import { agentRoute } from './agent/routes.ts';
+import { createHandler } from './handler.ts';
 import { openStore } from './store.ts';
-import { empty, HttpError, json, missing } from './http.ts';
+import { empty, missing } from './http.ts';
 import type { RouteContext } from './http.ts';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
@@ -38,23 +33,7 @@ async function staticFile(res: ServerResponse, root: string, file: string) {
   stream.pipe(res);
 }
 
-async function route(context: RouteContext) {
-  const { req, res, url, path } = context;
-  if (path[0] === 'api') {
-    context.path = path.slice(1);
-    if (path[1] === 'agent') return agentRoute(context);
-    if (path[1] === 'decks') {
-      if (path[3] === 'links') return linksRoute(context);
-      if (path[3] === 'report') return reportRoute(context);
-      return decksRoute(context);
-    }
-    if (path[1] === 'read') {
-      if (path[3] === 'sessions') return readingsRoute(context);
-      return readerRoute(context);
-    }
-    throw missing();
-  }
-
+async function assets({ req, res, url }: RouteContext) {
   if (req.method !== 'GET') throw missing();
   if (url.pathname === '/favicon.ico') return empty(res);
   if (url.pathname === '/' || /^\/decks\/[A-Za-z0-9_-]{32}$/.test(url.pathname)) {
@@ -71,31 +50,7 @@ async function route(context: RouteContext) {
 
 export function createApp(config: RouteContext['config']) {
   const db = openStore(config.dataDir);
-  const server = createServer({ requestTimeout: 30000 }, async (req, res) => {
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'no-referrer');
-    res.setHeader('Content-Security-Policy', [
-      "default-src 'none'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self'",
-      "connect-src 'self'", "worker-src 'self'", "img-src 'self' blob: data:", "font-src 'self' blob: data:",
-      "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'",
-    ].join('; '));
-    try {
-      if (req.headers['sec-fetch-site'] === 'cross-site' && req.method !== 'GET') {
-        throw new HttpError(403, 'Open PitchMorgue directly to send this request.');
-      }
-      if (!req.url) throw missing();
-      const url = new URL(req.url, 'http://localhost');
-      const path = url.pathname.split('/').slice(1);
-      await route({ req, res, url, db, config, path });
-    } catch (error) {
-      if (res.destroyed) return;
-      if (res.headersSent) return res.destroy(error instanceof Error ? error : undefined);
-      if (error instanceof HttpError) return json(res, { error: error.message }, error.status);
-      console.error(error);
-      json(res, { error: 'Something went wrong. Try again.' }, 500);
-    }
-  });
+  const server = createServer({ requestTimeout: 30000 }, createHandler(db, config, assets));
   server.on('close', () => db.close());
   return server;
 }

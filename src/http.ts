@@ -1,12 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { DatabaseSync } from 'node:sqlite';
+import type { Database } from './database.ts';
 import type { AppConfig } from './config.ts';
 
 export interface RouteContext {
   req: IncomingMessage;
   res: ServerResponse;
   url: URL;
-  db: DatabaseSync;
+  db: Database;
   config: Pick<AppConfig, 'dataDir' | 'secureCookies'>;
   path: string[];
 }

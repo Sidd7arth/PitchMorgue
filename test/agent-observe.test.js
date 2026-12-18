@@ -131,22 +131,22 @@ test('telemetry scopes readings, zero-fills sparse dwell and distinguishes skipp
       ('return', 3, 1500), ('return', 5, 500);
   `);
   const observe = (id, ask) => readTelemetry(db, 'owner', 'deck', id, ask);
-  assert.deepEqual(observe('first', 3), {
+  assert.deepEqual(await observe('first', 3), {
     pages: 5, times: [100, 0, 0, 900, 0], activeMs: 1000, furthest: 4,
     depth: 82, reopened: 0, askPage: 3, reachedAsk: 0, dropOffPage: 4,
   });
-  assert.deepEqual(observe('return', 3), {
+  assert.deepEqual(await observe('return', 3), {
     pages: 5, times: [0, 0, 1500, 0, 500], activeMs: 2000, furthest: 5,
     depth: 100, reopened: 1, askPage: 3, reachedAsk: 1, dropOffPage: null,
   });
-  assert.deepEqual(observe('empty', null), {
+  assert.deepEqual(await observe('empty', null), {
     pages: 5, times: [0, 0, 0, 0, 0], activeMs: 0, furthest: 0,
     depth: 0, reopened: 0, askPage: null, reachedAsk: null, dropOffPage: null,
   });
-  assert.equal(observe('different', null).reopened, 0);
-  assert.equal(observe('return', 5).reachedAsk, 1);
-  for (const ask of [0, 1.5, 6]) assert.throws(() => observe('first', ask), { status: 400 });
-  assert.throws(() => readTelemetry(db, 'wrong', 'deck', 'first', null), { status: 404 });
-  assert.throws(() => readTelemetry(db, 'owner', 'other', 'first', null), { status: 404 });
-  assert.throws(() => observe('missing', null), { status: 404 });
+  assert.equal((await observe('different', null)).reopened, 0);
+  assert.equal((await observe('return', 5)).reachedAsk, 1);
+  for (const ask of [0, 1.5, 6]) await assert.rejects(() => observe('first', ask), { status: 400 });
+  await assert.rejects(() => readTelemetry(db, 'wrong', 'deck', 'first', null), { status: 404 });
+  await assert.rejects(() => readTelemetry(db, 'owner', 'other', 'first', null), { status: 404 });
+  await assert.rejects(() => observe('missing', null), { status: 404 });
 });

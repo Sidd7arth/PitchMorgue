@@ -258,7 +258,7 @@ test('claiming the seed reproduces the fixture sessions, priorities and per-slid
   await claimDemo(claim);
   const { deckId } = claim.res.body;
   const report = context(db, { method: 'GET', headers });
-  reportRoute({ ...report, path: ['decks', deckId, 'report'] });
+  await reportRoute({ ...report, path: ['decks', deckId, 'report'] });
   const { sessions, priorities, summary } = report.res.body;
   assert.deepEqual(summary, { opens: 4, readers: 3, reopens: 1, averageDepth: 74, completed: 2 });
   assert.equal(sessions.length, 4);
@@ -280,7 +280,7 @@ test('claiming the seed reproduces the fixture sessions, priorities and per-slid
     assert.equal(reading.updated_at, session.startedAt + expected.activeMs);
     assert.ok(reading.updated_at < Date.now());
     assert.match(reading.visitor, /^[0-9a-f]{64}$/);
-    const telemetry = readTelemetry(db, digest(token), deckId, session.id, 10);
+    const telemetry = await readTelemetry(db, digest(token), deckId, session.id, 10);
     assert.deepEqual(telemetry.times, times[index]);
     assert.equal(telemetry.reachedAsk, Number(times[index][9] > 0));
   }

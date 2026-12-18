@@ -8,6 +8,11 @@ export async function readDeckPdf(req: IncomingMessage) {
     throw new HttpError(415, 'Choose a PDF file.');
   }
   const bytes = await readBody(req, MAX_UPLOAD_BYTES);
+  return validatePdf(bytes);
+}
+
+export async function validatePdf(bytes: Buffer) {
+  if (bytes.length > MAX_UPLOAD_BYTES) throw new HttpError(413, 'The request exceeds the size limit.');
   if (bytes.indexOf('%PDF-') < 0 || bytes.indexOf('%PDF-') >= 1024) {
     throw new HttpError(422, 'The file is not a readable PDF.');
   }

@@ -5,3 +5,6 @@ data/
 !/.env.example
 coverage/
 *.log
+
+.vercel/
+dist/

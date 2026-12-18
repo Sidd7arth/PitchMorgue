@@ -10,15 +10,15 @@ export async function linksRoute({ req, res, db, path }: RouteContext) {
   const [, deckId, , token] = path;
   const owner = currentOwner(req, res);
   if (!deckId) throw missing();
-  ownedDeck(db, owner, deckId);
+  await ownedDeck(db, owner, deckId);
 
   if (path.length === 3 && req.method === 'GET') {
-    const links = db.prepare(`
-      SELECT l.token, l.label, l.created_at AS createdAt, l.revoked_at AS revokedAt,
-        l.recipient_name AS recipientName, l.recipient_firm AS recipientFirm,
+    const links = (await db.prepare(`
+      SELECT l.token, l.label, l.created_at AS "createdAt", l.revoked_at AS "revokedAt",
+        l.recipient_name AS "recipientName", l.recipient_firm AS "recipientFirm",
         (SELECT COUNT(*) FROM readings r WHERE r.token = l.token) AS opens
       FROM links l WHERE l.deck_id = ? ORDER BY l.created_at DESC
-    `).all(deckId).map((row) => ({
+    `).all(deckId)).map((row) => ({
       ...readRow(row, {
         token: 'text', label: 'text', createdAt: 'number', revokedAt: 'nullableNumber', opens: 'number',
       }),
@@ -34,7 +34,7 @@ export async function linksRoute({ req, res, db, path }: RouteContext) {
       token: secret(), label: name, createdAt: Date.now(), revokedAt: null, opens: 0,
       ...parseRecipient(body),
     };
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO links (token, deck_id, label, created_at, recipient_name, recipient_firm)
       SELECT ?, id, ?, ?, ?, ? FROM decks WHERE id = ? AND owner = ?
     `).run(link.token, name, link.createdAt, link.recipientName, link.recipientFirm, deckId, owner);
@@ -42,7 +42,7 @@ export async function linksRoute({ req, res, db, path }: RouteContext) {
     return json(res, link, 201);
   }
   if (path.length === 4 && token && req.method === 'DELETE') {
-    const result = db.prepare(`
+    const result = await db.prepare(`
       UPDATE links SET revoked_at = COALESCE(revoked_at, ?) WHERE token = ? AND deck_id = ?
     `).run(Date.now(), token, deckId);
     if (!result.changes) throw missing();

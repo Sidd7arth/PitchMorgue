@@ -2,7 +2,7 @@ import { empty, HttpError, json, missing, readJson } from './http.ts';
 import { digest, secret, validSecret } from './owner.ts';
 import { sharedDeck } from './reader-access.ts';
 import { SESSION_LIFETIME } from './config.ts';
-import { transaction } from './store.ts';
+import { atomic, isPostgres } from './database.ts';
 import type { ReadingMeasurements, ReadingSession } from './contracts.ts';
 import type { RouteContext } from './http.ts';
 
@@ -19,7 +19,7 @@ function isMeasurement(body: Record<string, unknown>, pages: number): body is Re
 
 export async function readingsRoute({ req, res, db, path }: RouteContext) {
   const [, token, , id] = path;
-  if (!token) throw missing();
+  if (!validSecret(token)) throw missing();
   if (path.length === 3 && req.method === 'POST') {
     const { visitor } = await readJson(req, 1024);
     if (typeof visitor !== 'string' || !uuid.test(visitor)) {
@@ -27,7 +27,7 @@ export async function readingsRoute({ req, res, db, path }: RouteContext) {
     }
     const readingId = secret();
     const now = Date.now();
-    const result = db.prepare(`
+    const result = await db.prepare(`
       INSERT INTO readings (id, token, visitor, started_at, updated_at)
       SELECT ?, token, ?, ?, ? FROM links WHERE token = ? AND revoked_at IS NULL
     `).run(readingId, digest(token + visitor.toLowerCase()), now, now, token);
@@ -37,26 +37,26 @@ export async function readingsRoute({ req, res, db, path }: RouteContext) {
 
   if (path.length !== 4 || req.method !== 'POST' || !validSecret(id)) throw missing();
   const body = await readJson(req);
-  transaction(db, () => {
-    const { pages } = sharedDeck(db, token);
-    const reading = db.prepare('SELECT started_at FROM readings WHERE id = ? AND token = ?').get(id, token);
+  await atomic(db, async db => {
+    const { pages } = await sharedDeck(db, token);
+    const reading = await db.prepare('SELECT started_at FROM readings WHERE id = ? AND token = ?').get(id, token);
     const now = Date.now();
     if (typeof reading?.started_at !== 'number' || now - reading.started_at > SESSION_LIFETIME) throw missing();
     if (!isMeasurement(body, pages)) {
       throw new HttpError(400, 'Invalid reading measurements.');
     }
     const { furthest, depth, times } = body;
-    db.prepare(`
-      UPDATE readings SET updated_at = ?, furthest = MAX(furthest, ?), depth = MAX(depth, ?) WHERE id = ?
+    const max = isPostgres(db) ? 'GREATEST' : 'MAX';
+    await db.prepare(`
+      UPDATE readings SET updated_at = ${max}(updated_at, ?), furthest = ${max}(furthest, ?),
+        depth = ${max}(depth, ?) WHERE id = ?
     `).run(now, furthest, depth, id);
-    const save = db.prepare(`
-      INSERT INTO attention (reading_id, page, milliseconds) VALUES (?, ?, ?)
-      ON CONFLICT (reading_id, page) DO UPDATE SET milliseconds = MAX(milliseconds, excluded.milliseconds)
-    `);
     const elapsed = now - reading.started_at + 1000;
-    times.forEach((ms, index) => {
-      if (ms > 0) save.run(id, index + 1, Math.min(ms, elapsed));
-    });
+    const rows = times.flatMap((ms, i) => ms > 0 ? [[id, i + 1, Math.min(ms, elapsed)]] : []);
+    if (rows.length) await db.prepare(`
+      INSERT INTO attention (reading_id, page, milliseconds) VALUES ${rows.map(() => '(?, ?, ?)').join(',')}
+      ON CONFLICT (reading_id, page) DO UPDATE SET milliseconds = ${max}(attention.milliseconds, excluded.milliseconds)
+    `).run(...rows.flat());
   });
   return empty(res);
 }

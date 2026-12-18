@@ -4,20 +4,29 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.13.0 <23"
   },
   "scripts": {
+    "build": "node scripts/build.js",
+    "cleanup": "node --experimental-strip-types scripts/cleanup.ts",
+    "test:storage": "node --experimental-strip-types --test checks/persistence.js",
+    "migrate": "node --experimental-strip-types scripts/migrate.ts",
+    "import:sqlite": "node --experimental-strip-types scripts/import-sqlite.ts",
     "start": "node --experimental-strip-types server.ts",
     "dev": "node --experimental-strip-types --watch server.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p public/tsconfig.json",
     "test": "npm run typecheck && node --experimental-strip-types --test"
   },
   "dependencies": {
+    "@vercel/blob": "3.0.0",
     "pdf-lib": "1.17.1",
-    "pdfjs-dist": "6.2.108"
+    "pdfjs-dist": "6.2.108",
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "esbuild": "0.28.2",
     "typescript": "5.9.3"
   }
 }
