@@ -42,6 +42,8 @@ A second claim before reseeding should return 404. Stop the server with Ctrl+C, 
 
 If the first claim returns 404, check development mode, loopback address, demo flag and matching data directory. An outstanding unclaimed seed prevents a second seed in that store. If you lose the owner cookie, start with a fresh directory. If analysis returns 503, check the free provider, model ID, quota and server environment. On 502, review the error before retrying. A retry can cost more calls. On 422 after editing, remove tracking references and check the word count.
 
+If **Analyze with AI** reports `Configure LLM_MODEL on the server.` and the ignored `.env` already has the provider and model, stop the running server and restart it with `node --env-file=.env --experimental-strip-types server.ts`. The existing `npm start` command reads shell variables. Keep the same loopback host and data directory to reach the same workspace.
+
 ## Recorded walkthrough
 
 The 2 min 03 s captioned cut uses dashboard captures from one live Chrome run on Dec 17, 2026. It shows a scripted founder review of fictional data. Cuts omit waiting time. The video is separate from Git.
@@ -82,14 +84,20 @@ No end-to-end saving has been established. The request timings below exclude hum
 3. **Assisted** — start from a fresh seed, include Analyze and Reconsider latency, check the quotes, compare versions, edit and decide. Include retries and review. Record cached repeats separately.
 4. Alternate which mode comes first across reviewers. Record both elapsed times in seconds per matched pair and subtract assisted from manual. Keep negative differences. Report the pair count and mean times for each cache state separately.
 
+## Theme 01 rehearsal · Dec 18, 2026
+
+The B14 browser rehearsal used the fictional seed and injected model replies. It covered the library and dashboard at 320, 375, 390, 768, 1024, 1280 and 1440 px, keyboard interactions, reduced motion, and the shared PDF viewer. Three analyses and one reconsideration made seven requests to the test transport. Repeating the analyses used cached results. An injected missing-model error displayed the launch command and cleared on explicit retry.
+
+The founder compared both results, edited and approved the revised Angel draft, and verified the copied text. Rejecting Seed VC kept that clipboard text intact. Only Partner remained in the queue. Both decisions stayed locked after a server restart, and a simulated clipboard denial on **Copy again** selected the saved email for manual copying. This rehearsal used no live provider calls and supplied no matched time-saving measurements.
+
 ## Rehearsal shot list
 
 These are planned cuts. Label any cached result shown. Run the full checks below before capturing the short sequence.
 
 | Target | Dashboard action | What to show |
 | --- | --- | --- |
-| 0:00–0:15 | Open Northstar Pantry and show **Who to review first**. | Three links, four visits. The activity ranking cannot establish investment intent. |
-| 0:15–0:35 | Review **Partner** using the ranked button. Enter ask slide **10** and select **Analyze**. | The return visit has 55 s active, including 33 s on slide 6 and 21 s on slide 10. The earlier 5 s visit is separate. |
+| 0:00–0:15 | Open Northstar Pantry and show the **Review queue**. | Three links, four visits. The activity ranking cannot establish investment intent. |
+| 0:15–0:35 | Review **Partner** using the ranked button. Enter ask slide **10** and select **Analyze with AI**. | The return visit has 55 s active, including 33 s on slide 6 and 21 s on slide 10. The earlier 5 s visit is separate. |
 | 0:35–0:55 | Review **Seed VC** and analyze with ask slide 10. | 219 s active, including 140 s on unit economics. Check the cited page before trusting a claim. Leave this decision pending. |
 | 0:55–1:25 | Review **Angel** and analyze with ask slide 10. Expand time per slide, then inspect the evidence and alternative explanation. | 45 of 62 s on slide 4, no recorded dwell on the ask. A possible drop-off is a snapshot. A verified quote establishes text presence only. |
 | 1:25–1:55 | Edit the original draft. Choose **Disagree / Add context**, read the disclosure, paste the note below and select **Reconsider** once. | Compare both diagnoses, alternatives, quote badges, slide 4 suggestions and separate drafts against the same observations. The founder note is separate from evidence. |
