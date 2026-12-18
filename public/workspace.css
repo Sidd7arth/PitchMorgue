@@ -128,6 +128,29 @@ thead th { color: var(--muted); white-space: nowrap; }
 tbody tr:last-child :is(th, td) { border: 0; }
 .attention-cell { min-width: 9rem; white-space: nowrap; }
 .attention-bar { width: clamp(2.5rem, 10vw, 8rem); margin-right: .6rem; accent-color: var(--green); vertical-align: middle; }
+.inbox-heading {
+  display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap;
+  gap: 1rem 1.5rem; margin-bottom: 1.5rem;
+}
+.inbox-heading h1 { font-size: clamp(2rem, 4vw, 3.125rem); letter-spacing: -.035em; margin: .375rem 0; }
+#deck-meta { font-size: .875rem; font-weight: 650; overflow-wrap: anywhere; }
+.inbox-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.inbox-grid { display: grid; grid-template-columns: minmax(14rem, 16.75rem) minmax(0, 1fr); align-items: start; gap: 1.5rem; }
+.inbox-reading { min-width: 0; overflow-wrap: anywhere; }
+.inbox-reading h2:focus { outline-offset: .375rem; }
+.inbox-reading #reading-facts { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.inbox-section { margin-top: 1rem; }
+.inbox-section > summary {
+  cursor: pointer; color: var(--green); font-weight: 650;
+  min-height: 44px; align-content: center;
+}
+.inbox-section #link-form { margin-top: 1rem; }
+.inbox-section .report { margin-top: 1rem; }
+.inbox-section #delete-deck { margin-top: 1rem; }
+.inbox-heading + [role="alert"] { margin-bottom: 1rem; }
+@media (max-width: 810px) {
+  .inbox-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
 @media (max-width: 690px) {
   .metrics { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); }
   .share-row { grid-template-columns: 1fr; }

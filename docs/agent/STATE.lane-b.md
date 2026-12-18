@@ -1,7 +1,7 @@
 # Lane B · Product surface
 
 ## Current status
-Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified. B8 merged in PR #14 at 8b67ded. B9 ec3a88f merged in PR #16 at 876549c. Founder Inbox B10 complete on Lane B. B11 next.
+Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified. B8 merged in PR #14 at 8b67ded. B9 ec3a88f merged in PR #16 at 876549c. Founder Inbox B10 merged in PR #22 at 4dd1263. B11 complete on Lane B.
 
 ## Completed tasks
 - S0 | Frozen v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | Confirmed 10363fc is an ancestor of origin/main. Compared all three fixtures with the contract.
@@ -48,7 +48,10 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 - B10 | Owner palette and navigation, inline art, four-step empty state, deck links and private upload. Used Theme 01 from Founder-inbox.png and PitchMorgue-themes.html. Use these dashboard references for B11. No demo discovery API exists. Link to the setup guide only.
 - Checks | Node 22.16.0, both typechecks, 114 passing overall and 55 UI/demo tests passed separately. No new dependencies, API changes, credentials or model calls. Desktop and mobile before/after screenshots are outside Git.
 - Chrome | Isolated empty, long-title and seeded library at 320, 375, 390, 768, 801, 1024, 1280 and 1440 px. Verified tab focus, reduced motion, picker, drop, invalid files, retry, duplicate prevention, owner isolation, deck navigation, copy, viewer activity, refresh, revocation, deletion and ranked seeded visits. Also exercised the supplied ten-slide Northstar Pantry PDF.
-- Next exact task | B11 only. Mount the server-ranked queue and selected workspace before secondary analytics. Preserve reading IDs, refresh, sharing, locks and explicit-only inference. See TASKS.lane-b.md. Freeze at 22:00 IST.
+## Founder Inbox · B11 · Dec 18, 2026
+- Synced to 4dd1263. Theme 01 dashboard puts the server-ranked queue next to a single selected reading above collapsible analytics and share settings. Initial selection and switching load saved insights by reading ID. Recipient metadata remains in share settings because report sessions provide link labels only.
+- Both typechecks and 114 tests passed, including the 55 UI and demo checks. Chrome with fictional data and injected model replies checked nine widths from 320 to 1440 px, pre-analysis selection, independent panel state, refresh, locked rejection, ranked revocation, metrics, empty deck, sharing and deletion. Desktop and mobile screenshots are outside Git.
+- B12 is next in the approved redesign sequence. B11 used the owner's Dec 18 task authorization. The freeze remains in effect for other work.
 
 ## How to run/test
 Follow README.md and docs/agent/DEMO.md. npm ci then npm test. Use node --experimental-strip-types --test test/agent-demo.test.js for the 14 demo checks. Use ask slide 10.

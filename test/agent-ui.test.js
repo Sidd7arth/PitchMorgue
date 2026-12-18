@@ -385,16 +385,21 @@ test('priorities preserve report order, show measured reasons and review by ID w
   assert.deepEqual(data, report);
   assert.deepEqual(reviewed, []);
   const nodes = descendants(section);
-  assert.equal(nodes.find((node) => node.tag === 'h2').textContent, 'Who to review first');
+  assert.equal(nodes.find((node) => node.tag === 'h2').textContent, 'Review queue');
   assert.ok(nodes.some((node) => node.textContent.includes('Activity cannot predict investment.')));
   const rows = nodes.find((node) => node.tag === 'ol').children;
   assert.deepEqual(rows.map((row) => descendants(row).map((node) => node.textContent).filter(Boolean)), [
-    ['Partner', displayTime.format(report.sessions[0].startedAt), 'Return visit', 'Review return visit', 'Review'],
-    ['Seed VC', displayTime.format(report.sessions[3].startedAt), '219 s active', 'Consider following up', 'Review'],
-    ['Angel', displayTime.format(report.sessions[2].startedAt), 'Reached slide 4', 'Review slide 4 for clarity', 'Review'],
+    ['Partner', 'Return visit · 55 s active', '→'],
+    ['Seed VC', 'Sustained activity · 219 s', '→'],
+    ['Angel', 'Early stop · reached slide 4', '→'],
   ]);
-  for (const button of nodes.filter((node) => node.tag === 'button')) {
+  const buttons = nodes.filter((node) => node.tag === 'button');
+  assert.deepEqual(buttons.map((button) => button.attributes.get('data-reading-id')),
+    report.priorities.map(({ readingId }) => readingId));
+  for (const button of buttons) {
     assert.equal(button.type, 'button');
+    assert.equal(button.attributes.get('aria-pressed'), 'false');
+    assert.equal(button.attributes.get('aria-controls'), 'review-panel');
     button.dispatchEvent(new Event('click'));
   }
   assert.deepEqual(reviewed, report.priorities.map((priority) => priority.readingId));
@@ -416,7 +421,6 @@ test('duplicate link labels remain distinct even with identical timestamps and m
   const nodes = descendants(createPriorityList({ sessions, priorities }, (id) => reviewed.push(id)));
   assert.deepEqual(nodes.filter((node) => node.tag === 'strong').map((node) => node.textContent), [label, label]);
   assert.ok(nodes.some((node) => node.textContent === '5 s active'));
-  assert.ok(nodes.some((node) => node.textContent === 'Review session'));
   const [first, second] = nodes.filter((node) => node.tag === 'button');
   assert.notEqual(first.attributes.get('aria-label'), second.attributes.get('aria-label'));
   second.dispatchEvent(new Event('click'));

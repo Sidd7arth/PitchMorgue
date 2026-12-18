@@ -10,13 +10,29 @@ import { createPriorityList } from './agent-priority.js';
 export async function renderDeck(root, id) {
   const deck = await getDeck(id);
   root.innerHTML = `
-    <a href="/" class="back-link">← Deck library</a>
-    <div class="detail-heading">
-      <div><h1></h1><p class="muted" id="deck-meta"></p></div>
-      <button type="button" class="button secondary danger" id="delete-deck">Delete deck</button>
+    <header class="inbox-heading">
+      <div>
+        <p id="deck-meta" class="muted"></p>
+        <h1>Who deserves a follow-up?</h1>
+        <p class="muted">Review the evidence, challenge the AI and decide what to say.</p>
+      </div>
+      <div class="inbox-actions">
+        <button type="button" class="button secondary" id="refresh-report">Refresh</button>
+        <button type="button" class="button" id="share-deck" aria-controls="share-section">Share deck</button>
+      </div>
+    </header>
+    <p id="report-error" class="notice error" role="alert" hidden></p>
+    <div class="inbox-grid">
+      <aside id="priority-list" aria-label="Review queue"></aside>
+      <section class="surface panel inbox-reading" aria-labelledby="selected-reading">
+        <h2 id="selected-reading" tabindex="-1">Investor review</h2>
+        <p class="muted" id="reading-facts" hidden></p>
+        <p class="muted" id="review-help">Choose a visit from the review queue or recent sessions.</p>
+        <div id="review-panel"></div>
+      </section>
     </div>
-    <section class="surface panel" aria-labelledby="links-title">
-      <div class="panel-heading"><h2 id="links-title">Share links</h2></div>
+    <details class="surface panel inbox-section" id="share-section">
+      <summary>Share links and deck settings</summary>
       <form id="link-form" class="inline-form">
         <label>Link label
           <input class="field" name="label" id="link-label" maxlength="100" placeholder="Investor or group name" required>
@@ -32,13 +48,11 @@ export async function renderDeck(root, id) {
       <p id="link-message" role="status" hidden></p>
       <p id="detail-error" class="error" role="alert" hidden></p>
       <div id="share-links"></div>
-    </section>
-    <section class="report" aria-labelledby="report-title">
-      <div class="panel-heading">
-        <h2 id="report-title">Reading activity</h2>
-        <button type="button" class="button secondary" id="refresh-report">Refresh</button>
-      </div>
-      <p id="report-error" class="error" role="alert" hidden></p>
+      <button type="button" class="button secondary danger" id="delete-deck">Delete deck</button>
+    </details>
+    <details class="surface panel inbox-section" id="reading-activity">
+      <summary>Detailed reading activity</summary>
+      <div class="report">
       <div class="metrics" id="metrics"></div>
       <div class="surface panel">
         <h2>Slide performance</h2>
@@ -48,18 +62,18 @@ export async function renderDeck(root, id) {
           <tbody id="slides"></tbody>
         </table></div>
       </div>
-      <div id="priority-list" hidden></div>
       <div class="surface panel">
         <h2>Recent sessions</h2>
         <p class="muted" id="no-sessions">Sessions appear here after someone opens a share link.</p>
         <div class="table-wrap" id="sessions-wrap" hidden><table>
-          <thead><tr><th scope="col">Opened</th><th scope="col">Link</th><th scope="col">Furthest slide</th><th scope="col">Scroll depth</th><th scope="col">Active time</th><th scope="col">Visit</th></tr></thead>
+          <thead><tr><th scope="col">Opened</th><th scope="col">Link</th><th scope="col">Furthest slide</th><th scope="col">Scroll depth</th><th scope="col">Active time</th><th scope="col">Visit</th><th scope="col">Review</th></tr></thead>
           <tbody id="sessions"></tbody>
         </table></div>
       </div>
-    </section>`;
-  find(root, 'h1', 'h1').textContent = deck.title;
-  find(root, '#deck-meta', 'p').textContent = deck.pages + (deck.pages === 1 ? ' slide' : ' slides');
+      </div>
+    </details>`;
+  const pages = deck.pages + (deck.pages === 1 ? ' slide' : ' slides');
+  find(root, '#deck-meta', 'p').textContent = deck.title + ' · ' + pages;
   document.title = deck.title + ' | PitchMorgue';
 
   const form = find(root, '#link-form', 'form');
@@ -72,20 +86,60 @@ export async function renderDeck(root, id) {
   const error = find(root, '#detail-error', 'p');
   const reportError = find(root, '#report-error', 'p');
   const refresh = find(root, '#refresh-report', 'button');
+  const share = find(root, '#share-deck', 'button');
+  const shareSection = find(root, '#share-section', 'details');
   const remove = find(root, '#delete-deck', 'button');
-  const priorityList = find(root, '#priority-list', 'div');
+  const priorityList = find(root, '#priority-list', 'aside');
+  const selectedHeading = find(root, '#selected-reading', 'h2');
+  const readingFacts = find(root, '#reading-facts', 'p');
+  const reviewHelp = find(root, '#review-help', 'p');
+  const reviewPanel = find(root, '#review-panel', 'div');
   const sessionsWrap = find(root, '#sessions-wrap', 'div');
   const sessionTable = find(sessionsWrap, '#sessions', 'tbody');
   const sessionHeaders = sessionsWrap.querySelectorAll('thead th');
   const agent = createAgentClient(id);
+  /** @type {Map<string, import('../src/agent/contracts.ts').Insight['status']>} */
+  const saved = new Map();
+  /** @type {string | null} */
+  let selectedId = null;
+
+  function updateQueueSelection() {
+    for (const button of priorityList.querySelectorAll('button[data-reading-id]')) {
+      const readingId = button.getAttribute('data-reading-id') ?? '';
+      button.setAttribute('aria-pressed', String(readingId === selectedId));
+      const badge = find(button, '.agent-priority-status', 'span');
+      const state = saved.get(readingId);
+      badge.textContent = state === 'pending' ? 'Analysis saved' : state === 'approved' ? 'Approved' : state === 'rejected' ? 'Rejected' : '';
+      badge.hidden = !state;
+    }
+  }
+
+  /** @param {string} readingId @param {import('../src/agent/contracts.ts').Insight | null} insight */
+  function updateSaved(readingId, insight) {
+    if (insight) saved.set(readingId, insight.status);
+    else saved.delete(readingId);
+    updateQueueSelection();
+  }
+
   /** @type {typeof agent} */
   const reviewClient = {
     ...agent,
+    async getInsight(readingId) {
+      const result = await agent.getInsight(readingId);
+      updateSaved(readingId, result.insight);
+      return result;
+    },
+    async analyze(readingId, askPage) {
+      const result = await agent.analyze(readingId, askPage);
+      updateSaved(readingId, result.insight);
+      return result;
+    },
     async decide(readingId, decision) {
       try {
-        const saved = await agent.decide(readingId, decision);
+        const result = await agent.decide(readingId, decision);
+        updateSaved(readingId, result.insight);
         void loadReport();
-        return saved;
+        return result;
       } catch (failure) {
         if (failure instanceof AgentApiError && failure.status === 409) void loadReport();
         throw failure;
@@ -158,17 +212,41 @@ export async function renderDeck(root, id) {
     }
   }
 
-  /** @type {Map<string, { row: HTMLTableRowElement, detail: HTMLTableRowElement, panel: HTMLDetailsElement }>} */
+  /** @type {Map<string, { row: HTMLTableRowElement, session: import('../src/agent/contracts.ts').Session, panel?: HTMLDetailsElement }>} */
   const visits = new Map();
 
-  /** @param {string} readingId */
-  function reviewSession(readingId) {
+  /** @param {import('../src/agent/contracts.ts').Session} session */
+  function showReadingFacts(session) {
+    const reached = session.furthest ? `Reached slide ${session.furthest} of ${deck.pages}` : 'No slide reached';
+    selectedHeading.textContent = session.label;
+    readingFacts.textContent = [seconds(session.activeMs) + ' active', reached,
+      session.reopened ? 'Return visit' : 'First visit'].join(' · ');
+    readingFacts.hidden = false;
+  }
+
+  /** @param {string} readingId @param {boolean} [focus] */
+  function reviewSession(readingId, focus = true) {
     const visit = visits.get(readingId);
     if (!visit) return;
+    const previous = selectedId ? visits.get(selectedId)?.panel : undefined;
+    if (previous && previous !== visit.panel) {
+      previous.open = false;
+      previous.hidden = true;
+    }
+    if (!visit.panel) {
+      visit.panel = createTracePanel(visit.session, reviewClient, { pages: deck.pages });
+      reviewPanel.append(visit.panel);
+    }
+    selectedId = readingId;
+    visit.panel.hidden = false;
     visit.panel.open = true;
-    const summary = find(visit.panel, 'summary', 'summary');
-    summary.focus({ preventScroll: true });
-    summary.scrollIntoView({ block: 'start' });
+    showReadingFacts(visit.session);
+    reviewHelp.hidden = true;
+    updateQueueSelection();
+    if (focus) {
+      selectedHeading.focus({ preventScroll: true });
+      selectedHeading.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   /** @param {import('../src/contracts.ts').DeckReport} report */
@@ -178,7 +256,8 @@ export async function renderDeck(root, id) {
     for (const [readingId, visit] of visits) {
       if (ids.has(readingId)) continue;
       visit.row.remove();
-      visit.detail.remove();
+      visit.panel?.remove();
+      saved.delete(readingId);
       visits.delete(readingId);
     }
 
@@ -187,15 +266,10 @@ export async function renderDeck(root, id) {
       let visit = visits.get(entry.id);
       if (!visit) {
         const row = el('tr', 'session-facts');
-        const detail = el('tr', 'session-detail');
-        const cell = el('td');
-        cell.colSpan = sessionHeaders.length;
-        const panel = createTracePanel(entry, reviewClient, { pages: deck.pages });
-        cell.append(panel);
-        detail.append(cell);
-        visit = { row, detail, panel };
+        visit = { row, session: entry };
         visits.set(entry.id, visit);
       }
+      visit.session = entry;
       const values = [
         displayTime.format(entry.startedAt), entry.label, entry.furthest || '—',
         entry.depth + '%', seconds(entry.activeMs), entry.reopened ? 'Return' : 'First',
@@ -205,17 +279,38 @@ export async function renderDeck(root, id) {
         cell.dataset.label = sessionHeaders[i]?.textContent ?? '';
         return cell;
       }));
-      const before = sessionTable.rows[index * 2] ?? null;
+      const action = el('td', 'session-review');
+      const button = el('button', 'button secondary', 'Review');
+      button.type = 'button';
+      button.setAttribute('aria-label', `Review ${entry.label}, ${values[0]}`);
+      button.addEventListener('click', () => reviewSession(entry.id));
+      action.append(button);
+      visit.row.append(action);
+      const before = sessionTable.rows[index] ?? null;
       if (before !== visit.row) {
         sessionTable.insertBefore(visit.row, before);
-        sessionTable.insertBefore(visit.detail, before);
       }
     });
     find(root, '#no-sessions', 'p').hidden = sessions.length > 0;
     sessionsWrap.hidden = sessions.length === 0;
     const list = createPriorityList(report, reviewSession);
-    priorityList.replaceChildren(...(list ? [list] : []));
-    priorityList.hidden = !list;
+    const empty = el('section', 'surface panel inbox-empty');
+    empty.append(el('h2', '', 'Review queue'), el('p', 'muted', sessions.length
+      ? 'No visits are waiting in the queue. Open a visit in detailed reading activity.'
+      : 'Share this deck to start collecting reading activity.'));
+    priorityList.replaceChildren(list ?? empty);
+    if (!selectedId || !ids.has(selectedId)) {
+      selectedId = null;
+      selectedHeading.textContent = 'Investor review';
+      readingFacts.hidden = true;
+      reviewHelp.hidden = false;
+      const first = report.priorities.find(({ readingId }) => ids.has(readingId));
+      if (first) reviewSession(first.readingId, false);
+    } else {
+      const selected = visits.get(selectedId);
+      if (selected) showReadingFacts(selected.session);
+    }
+    updateQueueSelection();
   }
 
   // A decision can refresh the rankings while a manual refresh is in flight.
@@ -267,6 +362,10 @@ export async function renderDeck(root, id) {
       form.reset();
       await loadLinks();
     });
+  });
+  share.addEventListener('click', () => {
+    shareSection.open = true;
+    label.focus();
   });
   remove.addEventListener('click', () => {
     if (!confirm('Delete this deck, its share links, and all reading activity?')) return;
