@@ -267,16 +267,22 @@ test('opening a trace reads only the saved insight and renders the four sections
   assert.ok(nodes('summary')[0].textContent.includes(displayTime.format(session.startedAt)));
   const { telemetry, diagnosis, slides, proposedAction, plan } = original.trace;
   assert.deepEqual(nodes('meter').map((node) => node.value), telemetry.times);
+  const chart = nodes('details').find((node) => node.className === 'agent-dwell agent-dwell-compact');
+  assert.equal(chart.open, true);
+  assert.equal(descendants(chart).find((node) => node.className === 'agent-peak').value, 45000);
+  assert.equal(descendants(chart).filter((node) => node.className === 'sr-only').length, 20);
   const content = texts();
   for (const expected of [
     'Saved analysis · ' + displayTime.format(original.createdAt), '62 s', '4 of 10', '42%', 'First', '45 s',
     'No recorded time on the ask slide (10). Possible drop-off at slide 4.',
     'Model selection · Slides 4, 3, 10', plan.hypothesis, ...slides.map((slide) => slide.excerpt),
-    'Drop-off', 'Model confidence 72%', diagnosis.rationale, diagnosis.alternative,
+    'Possible drop-off', 'Model estimate · 72% confidence', diagnosis.rationale, diagnosis.alternative,
     'Suggested change to slide 4', proposedAction.slideFix.text, proposedAction.email,
   ]) assert.ok(content.includes(expected), expected);
   assert.deepEqual(nodes('q').map((node) => node.textContent), diagnosis.evidence.map((entry) => entry.quote));
   assert.equal(content.filter((text) => text === '✓ Verified').length, 2);
+  assert.ok(content.some((text) => text.startsWith('Verification checks whether the quote appears')));
+  assert.ok(nodes('summary').some((node) => node.textContent === 'Selection and slide excerpts'));
   toggle(false);
   await rendered();
   assert.deepEqual(calls, [{ path: sessionPath, method: 'GET' }]);
@@ -320,17 +326,19 @@ test('telemetry-only fallback keeps the page selection and omits unavailable exc
   assert.equal(nodes('h3').length, 4);
 });
 
-test('a missing drop-off with zero slide progress does not imply completion', async (t) => {
+test('a long deck keeps the slide-time list and zero slide progress does not imply completion', async (t) => {
   const insight = structuredClone(original);
   Object.assign(insight.trace.telemetry, {
-    furthest: 0, depth: 0, activeMs: 0, times: Array(10).fill(0), dropOffPage: null,
+    pages: 150, furthest: 0, depth: 0, activeMs: 0, times: Array(150).fill(0), dropOffPage: null,
   });
   insight.trace.proposedAction.slideFix = null;
-  const { texts, toggle } = panelFixture(t, { insight });
+  const { nodes, texts, toggle } = panelFixture(t, { insight });
   toggle(true);
   await rendered();
   assert.ok(texts().includes('No recorded time on the ask slide (10). No slide progress recorded.'));
   assert.ok(!texts().some((text) => text.includes('The last slide was reached.')));
+  assert.equal(nodes('meter').length, 150);
+  assert.equal(nodes('details').find((node) => node.className === 'agent-dwell').open, false);
 });
 
 test('a return visit can reach the ask without a slide fix', async (t) => {
@@ -346,6 +354,7 @@ test('a return visit can reach the ask without a slide fix', async (t) => {
   assert.ok(texts().includes('Return'));
   assert.ok(texts().includes('Recorded time on the ask slide (10). The last slide was reached.'));
   assert.ok(!texts().some((text) => text.includes('Suggested change')));
+  assert.ok(texts().includes('No slide change suggested for this visit.'));
   assert.ok(texts().includes(original.trace.proposedAction.email));
 });
 
@@ -457,22 +466,26 @@ test('Analyze discloses provider data, validates the optional ask slide and only
   const ask = ui.input('number');
   assert.equal(ask.value, '');
   assert.equal(ask.max, '10');
+  assert.equal(ask.attributes.get('aria-describedby'), 'ask-help-' + readingId);
+  assert.ok(ui.texts().includes('Which slide contains your fundraising ask? Leave blank if unsure.'));
   assert.ok(ui.texts().some((text) => /session activity.*slide excerpts.*recipient name and firm.*AI provider/.test(text)));
   for (const value of ['0', '1.5', '11']) {
     ask.value = value;
-    ui.click('Analyze');
+    ui.click('Analyze with AI');
   }
   ask.value = '10';
   ask.dispatchEvent(new Event('input'));
   assert.deepEqual(ui.calls, [getSaved]);
-  ui.click('Analyze');
-  ui.click('Analyze');
+  ui.click('Analyze with AI');
+  ui.click('Analyze with AI');
   assert.equal(ui.nodes('fieldset')[0].disabled, true);
+  assert.ok(ui.texts().includes('Analyzing investor activity and reviewing slide evidence…'));
   await rendered();
   assert.ok(ui.texts().includes('Analysis complete.'));
+  assert.ok(!ui.texts().includes('Analyzing investor activity and reviewing slide evidence…'));
   assert.equal(ui.nodes('textarea')[0].value, original.trace.proposedAction.email);
   ui.edit('My changes');
-  ui.click('Analyze');
+  ui.click('Analyze with AI');
   await rendered();
   assert.ok(ui.texts().includes('Loaded cached analysis.'));
   assert.equal(ui.nodes('textarea')[0].value, 'My changes');
@@ -485,17 +498,18 @@ test('a failed Analyze retains the draft and blank ask, with no implicit retry o
   ui.toggle(true);
   await rendered();
   ui.edit('Unsent edits');
-  ui.click('Analyze');
+  ui.click('Analyze with AI');
   await rendered();
   assert.ok(ui.texts().includes('Provider unavailable'));
+  assert.ok(ui.nodes('p').some((node) => node.className === 'agent-status agent-error'));
   assert.equal(ui.nodes('textarea')[0].value, 'Unsent edits');
   assert.deepEqual(ui.calls, [getSaved, post('analyze', { askPage: null })]);
-  ui.click('Analyze');
+  ui.click('Analyze with AI');
   await rendered();
   assert.equal(ui.nodes('textarea')[0].value, approved.finalEmail);
   assert.equal(ui.nodes('textarea')[0].readOnly, true);
   assert.equal(ui.button('Reject'), undefined);
-  ui.click('Analyze');
+  ui.click('Analyze with AI');
   assert.equal(ui.calls.length, 3);
   assert.deepEqual(ui.copied, []);
 });
@@ -538,7 +552,7 @@ test('approval posts edited text once, copies only the saved email and locks thr
   ui.click('Approve and Copy');
   ui.click('Approve and Copy');
   ui.click('Reject');
-  ui.click('Analyze');
+  ui.click('Analyze with AI');
   assert.equal(ui.writeText.mock.callCount(), 0);
   assert.deepEqual(ui.calls, [getSaved, post('decision', {
     insightId, decision: 'approved', version: 'original', email: 'Reviewed message',
@@ -644,7 +658,7 @@ test('a failed conflict reload blocks stale writes until a successful GET retry'
   assert.ok(!ui.texts().includes('Saving decision…'));
   assert.equal(ui.nodes('fieldset')[0].disabled, true);
   ui.click('Reject');
-  ui.click('Analyze');
+  ui.click('Analyze with AI');
   assert.equal(ui.calls.length, 3);
   ui.click('Retry loading');
   await rendered();

@@ -31,17 +31,27 @@ function observedTelemetry(facts) {
     pair.append(el('dt', '', label), el('dd', '', value));
     stats.append(pair);
   }
-  const dwell = el('details', 'agent-dwell');
+  const compact = facts.times.length > 0 && facts.times.length <= 12;
+  const dwell = el('details', compact ? 'agent-dwell agent-dwell-compact' : 'agent-dwell');
+  dwell.open = compact;
   dwell.append(el('summary', '', 'Time per slide'));
   const times = el('ol');
   const max = Math.max(1, ...facts.times);
   facts.times.forEach((ms, index) => {
     const row = el('li');
-    const meter = el('meter');
+    const name = 'Slide ' + (index + 1);
+    const time = seconds(ms);
+    const meter = el('meter', ms === max ? 'agent-peak' : '');
     meter.setAttribute('aria-hidden', 'true');
     meter.max = max;
     meter.value = ms;
-    row.append(el('span', '', 'Slide ' + (index + 1)), meter, el('span', '', seconds(ms)));
+    const slide = el('span', '', compact ? String(index + 1) : name);
+    if (compact) {
+      row.title = name + ' · ' + time;
+      slide.setAttribute('aria-hidden', 'true');
+      row.append(el('span', 'sr-only', name));
+    }
+    row.append(slide, meter, el('span', compact ? 'sr-only' : '', time));
     times.append(row);
   });
   dwell.append(times);
@@ -63,36 +73,40 @@ function observedTelemetry(facts) {
 function slideContent({ plan, slides, telemetryOnly }) {
   const block = section('Slide Content Referenced');
   const source = plan.source === 'fallback' ? 'Fallback selection' : 'Model selection';
-  block.append(el('p', 'agent-note', source + ' · Slides ' + plan.pages.join(', ')),
-    el('p', 'agent-label', 'Working hypothesis'), el('p', '', plan.hypothesis));
+  block.append(el('p', 'agent-note', source + ' · Slides ' + plan.pages.join(', ')));
   if (telemetryOnly) {
     block.append(el('p', 'agent-warning', 'Telemetry only — no slide text available'));
-    return block;
   }
-  const excerpts = el('dl', 'agent-excerpts');
-  for (const { page, excerpt } of slides) {
-    excerpts.append(el('dt', '', 'Slide ' + page), el('dd', '', excerpt || 'No slide text available'));
+  const sources = el('details', 'agent-sources');
+  sources.append(el('summary', '', telemetryOnly ? 'Why these slides were selected' : 'Selection and slide excerpts'),
+    el('p', 'agent-label', 'Working hypothesis'), el('p', '', plan.hypothesis));
+  if (!telemetryOnly) {
+    const excerpts = el('dl', 'agent-excerpts');
+    for (const { page, excerpt } of slides) {
+      excerpts.append(el('dt', '', 'Slide ' + page), el('dd', '', excerpt || 'No slide text available'));
+    }
+    sources.append(excerpts);
   }
-  block.append(excerpts);
+  block.append(sources);
   return block;
 }
 
 /** @param {HTMLElement} block @param {Trace} trace */
 function appendDiagnosis(block, { diagnosis: result, telemetryOnly }) {
   const intents = {
-    high_interest: 'High interest', diligence: 'Diligence', confused: 'Confused',
-    skimming: 'Skimming', drop_off: 'Drop-off',
+    high_interest: 'Possible high interest', diligence: 'Possible due diligence', confused: 'Possible confusion',
+    skimming: 'Possible skimming', drop_off: 'Possible drop-off',
   };
   const estimate = el('div', 'agent-estimate');
   estimate.append(el('strong', '', intents[result.intent]),
-    el('span', 'agent-note', `Model confidence ${Math.round(result.confidence * 100)}%`));
+    el('span', 'agent-confidence', `Model estimate · ${Math.round(result.confidence * 100)}% confidence`));
   block.append(estimate, el('p', '', result.rationale),
     el('p', 'agent-label', 'Alternative explanation'), el('p', '', result.alternative));
 
   if (!telemetryOnly && result.evidence.length) {
     const checks = el('ul', 'agent-checks');
     for (const { page, quote, verified } of result.evidence) {
-      const item = el('li');
+      const item = el('li', verified ? 'agent-quote-verified' : 'agent-quote-unverified');
       const badge = verified
         ? el('span', 'agent-verified', '✓ Verified')
         : el('span', 'agent-warning', '⚠ Not found in slide text');
@@ -102,6 +116,11 @@ function appendDiagnosis(block, { diagnosis: result, telemetryOnly }) {
       checks.append(item);
     }
     block.append(checks);
+    if (result.evidence.some(({ verified }) => verified)) {
+      block.append(el('p', 'agent-note', 'Verification checks whether the quote appears on the slide. The interpretation is a hypothesis.'));
+    }
+  } else if (!telemetryOnly) {
+    block.append(el('p', 'agent-note', 'No slide quotes were returned for this interpretation.'));
   }
 }
 
@@ -185,7 +204,11 @@ function disagreement(reconsider) {
 /** @param {HTMLElement} block @param {Trace['proposedAction']} action */
 function appendSuggestion(block, { slideFix }) {
   if (slideFix) {
-    block.append(el('p', 'agent-label', 'Suggested change to slide ' + slideFix.page), el('p', '', slideFix.text));
+    const suggestion = el('div', 'agent-slide-fix');
+    suggestion.append(el('p', 'agent-label', 'Suggested change to slide ' + slideFix.page), el('p', '', slideFix.text));
+    block.append(suggestion);
+  } else {
+    block.append(el('p', 'agent-note', 'No slide change suggested for this visit.'));
   }
 }
 
@@ -356,6 +379,10 @@ function renderInsight(insight, action, reconsider) {
   const { trace, revision } = insight;
   const article = el('article', 'agent-trace');
   const diagnosis = section('Diagnosis');
+  diagnosis.className += ' agent-diagnosis';
+  const sources = el('div', 'agent-source-column');
+  sources.append(observedTelemetry(trace.telemetry), slideContent(trace));
+  action.className += ' agent-wide';
   if (revision) {
     const context = el('div', 'agent-context');
     context.append(el('strong', '', 'Founder context'), el('p', '', revision.context));
@@ -367,15 +394,17 @@ function renderInsight(insight, action, reconsider) {
       appendDiagnosis(column, snapshot.trace);
     }
     diagnosis.append(context, comparison);
-    action.className += ' agent-wide';
+    sources.className += ' agent-wide';
     diagnosis.className += ' agent-wide';
   } else {
     appendDiagnosis(diagnosis, trace);
     if (insight.status === 'pending') diagnosis.append(disagreement(reconsider));
   }
   const version = revision ? 'Original' : 'Saved';
-  article.append(el('p', 'agent-note', `${version} analysis · ${displayTime.format(insight.createdAt)}`),
-    observedTelemetry(trace.telemetry), slideContent(trace), diagnosis, action,
+  const record = el('header', 'agent-analysis-record');
+  record.append(el('strong', '', `${version} analysis · ${displayTime.format(insight.createdAt)}`),
+    el('span', 'agent-note', `${trace.model} via ${trace.provider}`));
+  article.append(record, sources, diagnosis, action,
     el('footer', '', `AI suggestion only. Nothing is sent or changed automatically. Model: ${trace.model} via ${trace.provider}.`));
   return article;
 }
@@ -397,19 +426,23 @@ export function createTracePanel(session, client, {
   const controls = el('fieldset', 'agent-controls');
   controls.setAttribute('aria-label', 'Session review');
   const analysis = el('div', 'agent-analysis');
+  const intro = el('p', 'agent-analysis-intro', 'Get an interpretation, supporting slide evidence, a follow-up draft and suggested deck improvements.');
   const disclosure = el('p', 'agent-note',
     'Analyze may share session activity, selected slide excerpts and any recipient name and firm with the configured AI provider. The PDF itself stays here.');
   const label = el('label', 'agent-label', 'Ask slide (optional)');
   const ask = el('input', 'field');
+  const askHelp = el('p', 'agent-note', 'Which slide contains your fundraising ask? Leave blank if unsure.');
+  askHelp.id = 'ask-help-' + session.id;
+  ask.setAttribute('aria-describedby', askHelp.id);
   ask.type = 'number';
   ask.min = '1';
   ask.step = '1';
   ask.value = '';
   label.append(ask);
-  const analyze = button('Analyze');
+  const analyze = button('Analyze with AI', 'agent-analyze-button');
   const actions = el('div', 'agent-actions');
   actions.append(label, analyze);
-  analysis.append(disclosure, actions);
+  analysis.append(intro, disclosure, actions, askHelp);
   analysis.hidden = true;
   const content = el('div', 'agent-content');
   const decisionStatus = el('p', 'agent-status');
@@ -430,6 +463,7 @@ export function createTracePanel(session, client, {
     const max = pages ?? insight?.trace.telemetry.pages;
     if (max) ask.max = String(max);
     analysis.hidden = locked;
+    intro.hidden = insight !== null;
     decisionStatus.textContent = '';
     // Reopening or getting a cache hit on the same snapshot must keep edits.
     if (insight && current?.id === insight.id && current.status === 'pending' &&
@@ -469,6 +503,7 @@ export function createTracePanel(session, client, {
     controls.disabled = true;
     retry.hidden = true;
     status.textContent = '';
+    status.className = 'agent-status';
     decisionStatus.textContent = '';
     try {
       await request().catch(async (error) => {
@@ -479,6 +514,7 @@ export function createTracePanel(session, client, {
     } catch (error) {
       const target = needsReload ? status : feedback;
       target.textContent = error instanceof AgentApiError ? error.message : 'Unable to complete the request. Try again.';
+      if (target === status) status.className = 'agent-status agent-error';
       retry.hidden = !needsReload;
     } finally {
       busy = false;
@@ -494,10 +530,15 @@ export function createTracePanel(session, client, {
     if (analysis.hidden || busy || needsReload || !ask.reportValidity()) return;
     const askPage = ask.value === '' ? null : Number(ask.value);
     run('analyze', async () => {
-      status.textContent = 'Analyzing session…';
-      const result = await client.analyze(session.id, askPage);
-      show(result.insight);
-      status.textContent = result.cached ? 'Loaded cached analysis.' : 'Analysis complete.';
+      status.className = 'agent-status agent-analyzing';
+      status.textContent = 'Analyzing investor activity and reviewing slide evidence…';
+      try {
+        const result = await client.analyze(session.id, askPage);
+        show(result.insight);
+        status.textContent = result.cached ? 'Loaded cached analysis.' : 'Analysis complete.';
+      } finally {
+        status.className = 'agent-status';
+      }
     });
   });
 

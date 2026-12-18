@@ -1,7 +1,7 @@
 # Lane B · Product surface
 
 ## Current status
-Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified. B8 merged in PR #14 at 8b67ded. B9 ec3a88f merged in PR #16 at 876549c. Founder Inbox B10 merged in PR #22 at 4dd1263. B11 complete on Lane B.
+Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged in PR #4 at 31be3ef, confirming S2 on main. B3 merged in PR #5 at df076a8. B4 merged in PR #6 at 971bda6. B4p merged in PR #7 at d75b3b7. B5 merged in PR #8 at c9c4643. B5r merged in PR #9 at 820e630. B6 merged in PR #10 at fd14d31. B7 merged in PR #13 at 2158361. S4 verified. B8 merged in PR #14 at 8b67ded. B9 ec3a88f merged in PR #16 at 876549c. Founder Inbox B10 merged in PR #22 at 4dd1263. B11 d22f66d and B12 are complete on Lane B.
 
 ## Completed tasks
 - S0 | Frozen v2 schema, routes, types, env and three fixtures | PR #1 merged at 64c847f | Confirmed 10363fc is an ancestor of origin/main. Compared all three fixtures with the contract.
@@ -34,11 +34,9 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 - B8 | README.md and docs/agent/DEMO.md | Public clone of 2158361 on this machine, Node 22.16.0 and npm 10.9.2. npm ci, both typechecks, all 106 tests and the separate 14 demo tests passed. No dependencies added. Seeded the isolated demo from the example settings. Verified claim 200, second claim 404 and four visits ranked Partner / Seed VC / Angel after restart with demo disabled.
 - Recording | Local PitchMorgue-demo.mp4 outside Git, 2 min 03 s, 1600 by 900, 18 chapters checked in Chrome. One fresh fictional seed on 2158361, Groq Free openai/gpt-oss-120b, seven live calls and 8,342 reported tokens, no fallback or mocks. Verified quotes 2 / 1 / 1 and 1 on revision. Angel changed from drop-off to high interest. Approved the neutral edited revision and confirmed paste, rejected Seed VC without copying. Only Partner remained on refresh.
 - Submission | Sidd7arth confirmed independent implementation with Deck-Inspector and DeckPeek as references only. No matched timings, n = 0. Keep savings unmeasured. Exact Codex plan and model across sessions unverified.
-
 ## B9 · Dec 17, 2026
 - public/agent.css | Container queries up to 23rem adjust priority and review spacing. At a 320 px viewport the draft width increased from 186 to 206 px. The ask label and three-digit field fit on one line. Wrapped buttons fill their row.
 - Verified both typechecks and 106 tests. Headless Chrome with an isolated seed and injected replies showed no horizontal overflow in the agent UI at 23 widths from 320 to 1250 px. Keyboard approval, manual copy fallback, locked reload and rejection passed. The 1024 px editor screenshot matched the baseline exactly. No live calls or new dependencies.
-
 ## Submission audit · Dec 17, 2026
 - Public main 876549c includes PRs #15 and #16. Node 22.16.0, npm ci, both typechecks, 106 tests and npm audit passed with pdfjs-dist 6.2.108. Anonymous clean clone passed all 14 demo tests, claim, ranking and restart. All 21 local documentation links checked on main resolved. Lane A recorded second-machine verification.
 - Next, time the matched review in DEMO.md, verify development disclosures including Copilot's merge assistance, publish the 2:03 walkthrough and complete the English Devpost entry. See TASKS.lane-b.md.
@@ -51,7 +49,9 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 ## Founder Inbox · B11 · Dec 18, 2026
 - Synced to 4dd1263. Theme 01 dashboard puts the server-ranked queue next to a single selected reading above collapsible analytics and share settings. Initial selection and switching load saved insights by reading ID. Recipient metadata remains in share settings because report sessions provide link labels only.
 - Both typechecks and 114 tests passed, including the 55 UI and demo checks. Chrome with fictional data and injected model replies checked nine widths from 320 to 1440 px, pre-analysis selection, independent panel state, refresh, locked rejection, ranked revocation, metrics, empty deck, sharing and deletion. Desktop and mobile screenshots are outside Git.
-- B12 is next in the approved redesign sequence. B11 used the owner's Dec 18 task authorization. The freeze remains in effect for other work.
+## Founder Inbox · B12 · Dec 18, 2026
+- B12 | Theme 01 Analyze with AI card, ask help and disclosure, real pending and cache feedback, compact short-deck chart, expandable slide sources, quote checks, tentative diagnosis and separate slide suggestion. Existing API, revision and decision behavior preserved.
+- Checks | 114 tests and both typechecks. Chrome with fictional data and injected provider replies at nine widths from 320 to 1440 px. Verified validation, provider failure and retry, reduced-motion pending state, the 45 s bar on slide 4, caching, draft retention and locked reload. B13 is pending.
 
 ## How to run/test
 Follow README.md and docs/agent/DEMO.md. npm ci then npm test. Use node --experimental-strip-types --test test/agent-demo.test.js for the 14 demo checks. Use ask slide 10.
