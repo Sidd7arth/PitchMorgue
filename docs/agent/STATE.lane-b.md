@@ -58,3 +58,7 @@ Sidd7arth owns agent/lane-b-sidd7arth. B1 merged in PR #3 at 1ea8997. B2 merged 
 - fa0b0ff | Sidd7arth authorized shared backend and infrastructure work. CLI project sidd7arths-projects/pitchmorgue, Node 22, iad1. Separate Neon Free databases and a shared private Blob store. Production https://pitchmorgue.vercel.app. See README for setup and recovery.
 - Clean install, build, both typechecks and 118 tests passed. Four more checks passed on Preview with real Neon and Blob, including a fictional SQLite import and concurrent locks. The 30 MiB browser API transfer matched SHA-256. User data stays local.
 - Live Groq Free and Chrome verified original and revised quotes, approval and copy, rejection, return detection, reload, revocation and owner isolation. QA decks removed. Use explicit --target=preview before --prod. See TASKS.lane-b.md for release details. Local development still uses SQLite and the ignored .env.
+
+## Reader navigation maintenance
+
+- The slide field scrolls to a whole, in-range slide. The browser-event fixture passed for four invalid or boundary entries. Both typechecks, 118 tests and the static build passed locally.

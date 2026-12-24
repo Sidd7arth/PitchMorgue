@@ -60,3 +60,7 @@ PR #24 merged B12 through B14 at 28635a2. An anonymous clean install passed both
 - [x] Applied migration 001 separately to Neon Preview and Production. Tested repeat runs, fictional read-only SQLite import, SHA-256, cascades, private access, cross-owner denial, concurrent dwell and competing decisions. Four hosted checks and 118 local tests passed. Clean install, npm audit, both typechecks and static build passed.
 - [x] Chrome and live Groq verified upload, sharing, PDF.js, activity, quoted evidence, challenge, revision, edit and copy, reload locks, return visit, rejection, revocation and cleanup. Preview checked a 30 MiB byte-for-byte round trip. No QA decks, blobs, outstanding tickets or locks remained. User requested no import of local data.
 - Release notes | The CLI initially targeted Production before Preview and the first API build failed on TypeScript paths. Explicit Preview targeting, extension rewriting and including PDF.js native canvas files fixed the build and empty excerpts. Strict Groq ACT formatting addressed malformed revision responses. Final browser runs passed with no console errors. Preview test authorization was revoked. Keep deployments trusted because Preview and Production share a private Blob store and Free inference quota.
+
+### Reader navigation maintenance
+
+- [x] Normalize the slide-number field before scrolling. A browser-event fixture covered fractional, empty, zero and out-of-range entries. Both typechecks and all 118 tests passed with npm test. The static build passed locally.
