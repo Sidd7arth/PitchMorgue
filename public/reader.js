@@ -117,7 +117,8 @@ async function openReader() {
   let current = 1;
   /** @param {number} number */
   function goTo(number) {
-    const index = Math.max(1, Math.min(pages, Number(number) || current));
+    const requested = Number.isFinite(number) ? Math.trunc(number) : current;
+    const index = Math.max(1, Math.min(pages, requested));
     pageInput.value = String(index);
     frames[index - 1]?.element.scrollIntoView({ block: 'start' });
   }
